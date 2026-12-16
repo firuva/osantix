@@ -61,6 +61,10 @@ async function createGroup(name, memberUids) {
 }
 async function getGroupKey(gid, gdata) {
     if (groupKeyCache[gid]) return groupKeyCache[gid];
+    if (!myKeyPair && typeof e2eeReady !== 'undefined') {
+        // Гонка при старте: ждём готовности ключей, чтобы не отправить открытый текст.
+        await Promise.race([e2eeReady, new Promise(r => setTimeout(r, 8000))]);
+    }
     if (!gdata || !gdata.enc || !GroupCrypto.supported || !myKeyPair) return null;
     try {
         const wrapped = (gdata.wrappedKeys || {})[currentUser.uid];
