@@ -119,7 +119,7 @@
     function build(){ if(built) return; built=true; try{ tabify(); }catch(e){} sm.classList.add('osx-built'); setTimeout(function(){ try{ tabify(); }catch(e){} }, 120); setTimeout(function(){ try{ tabify(); }catch(e){} }, 450); }
     function onOpen(){ if(!sm.classList.contains('active')) return; build(); var box=$('osxStatsBox'); if(box && typeof statsHtml==='function'){ try{ box.innerHTML=statsHtml(); }catch(e){} } }
     if(window.MutationObserver){ var mo=new MutationObserver(onOpen); mo.observe(sm, { attributes:true, attributeFilter:['class'] }); }
-    var sb=$('settingsBtn'); if(sb) sb.addEventListener('click', function(){ setTimeout(onOpen, 0); setTimeout(onOpen, 160); });
+    var sb=$('settingsBtn'); if(sb) sb.addEventListener('click', function(){ setTimeout(onOpen, 0); });
   })();
   setInterval(function(){ addGear(); bindAvatarEdit(); }, 600);
   document.addEventListener('DOMContentLoaded', function(){ addGear(); bindAvatarEdit(); });
