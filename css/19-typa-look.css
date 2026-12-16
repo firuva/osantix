@@ -443,6 +443,12 @@ html[data-theme="light"] .osx-sticky-date .osd-pill {
 }
 .auth-card button#loginBtn:hover { filter: brightness(1.06); }
 .auth-card button#loginBtn:active { transform: scale(.98); }
+.auth-card button#registerBtn {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+}
 .auth-card button#registerBtn:hover { background: var(--bg-primary) !important; }
 .auth-card button:disabled { opacity: .6; cursor: default; transform: none !important; }
 
@@ -511,3 +517,23 @@ body.osx-palette-typa { --accent:#8774e1; --accent-hover:#766ac8;
   --tg-side:#212121; --tg-main:#0f0f0f; --tg-search:#2c2c2c; --tg-hover:#2c2c2c;
   --tg-active:#766ac8; --tg-in:#212121; --tg-out:#766ac8; --tg-sub:#aaaaaa; --tg-link:#8774e1; }
 */
+
+/* ============================================================
+   13. HIGH-CONTRAST: тёмные токены --tg-* для темы без них
+   (аудит: 58 правил использовали var(--tg-*) без значения)
+   ============================================================ */
+html[data-theme="high-contrast"] {
+    --tg-side: #0a0a0a;
+    --tg-main: #000000;
+    --tg-search: #1a1a1a;
+    --tg-hover: #262626;
+    --tg-active: #4a3a00;
+    --tg-in: #141414;
+    --tg-out: #3d3000;
+    --tg-sub: #ffcc66;
+    --tg-link: #ffcc44;
+    --tg-accent2: #ffaa00;
+    --tg-hangup: #ff4444;
+    --tg-ctl: rgba(255, 170, 0, 0.18);
+    --tg-pattern: none;
+}
