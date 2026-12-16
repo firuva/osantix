@@ -537,3 +537,15 @@ html[data-theme="high-contrast"] {
     --tg-ctl: rgba(255, 170, 0, 0.18);
     --tg-pattern: none;
 }
+
+/* ============================================================
+   14. СВЕТЛАЯ ТЕМА: возвращаем hover-цвета, перекрытые
+   безусловными !important-правилами из 16-telegram-final.css
+   ============================================================ */
+html[data-theme="light"] #tgBurger:hover {
+    background: #f1f4f7 !important;
+    color: #000 !important;
+}
+html[data-theme="light"] #tgKebabMenu button:hover {
+    background: #f1f4f7 !important;
+}
