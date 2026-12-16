@@ -5,7 +5,7 @@
    - Firebase и прочие чужие домены не кэшируются. */
 'use strict';
 
-var CACHE = 'osantix-v1';
+var CACHE = 'osantix-v2';
 var SHELL = ['./', './index.html', './404.html'];
 
 self.addEventListener('install', function (e) {
@@ -33,8 +33,12 @@ self.addEventListener('fetch', function (e) {
     if (req.mode === 'navigate') {
         e.respondWith(
             fetch(req).then(function (res) {
-                var copy = res.clone();
-                caches.open(CACHE).then(function (c) { c.put(req, copy); });
+                // redirected (техперерыв увёл на maintenance.html) не кэшируем:
+                // иначе офлайн главная открывалась бы заглушкой.
+                if (res && res.ok && !res.redirected) {
+                    var copy = res.clone();
+                    caches.open(CACHE).then(function (c) { c.put(req, copy); });
+                }
                 return res;
             }).catch(function () {
                 return caches.match(req).then(function (hit) {
