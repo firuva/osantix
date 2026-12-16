@@ -107,7 +107,8 @@
             var badges = list.querySelectorAll('.chat-unread-badge');
             Array.prototype.forEach.call(badges, function (b) {
                 var v = parseInt((b.textContent || '').replace(/\D/g, ''), 10);
-                if (!isNaN(v)) n += v;
+                // в строке чата бейдж может быть точкой без цифры — считаем как 1
+                n += (!isNaN(v) && v > 0) ? v : 1;
             });
         }
         slot.textContent = n > 99 ? '99+' : String(n);
