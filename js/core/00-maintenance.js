@@ -481,16 +481,39 @@
 
     window.__osxMaintenance = { check: check };
 
+    /* При redirect:true проверка при загрузке идёт до восстановления сессии
+       (uid ещё null), и разрешённого пользователя тоже уводило бы на
+       maintenance.html. Поэтому перед редиректом ждём onAuthStateChanged. */
+    function whenUidKnown(cb) {
+        try {
+            var auth = safeAuth();
+            if (!auth) { cb(false); return; }
+            if (auth.currentUser) { cb(false); return; }
+            var settled = false;
+            var finish = function () {
+                if (settled) return;
+                settled = true;
+                cb(true);
+            };
+            setTimeout(finish, 4000);
+            auth.onAuthStateChanged(function () { finish(); });
+        } catch (e) { cb(false); }
+    }
+
     try {
         if (window.__osxMaintenanceStarted) return;
         window.__osxMaintenanceStarted = true;
 
         var start = function () {
             try {
-                check({ manual: false });
-                intervalHandle = setInterval(function () {
-                    check({ manual: false });
-                }, CHECK_INTERVAL_MS);
+                whenUidKnown(function () {
+                    try {
+                        check({ manual: false });
+                        intervalHandle = setInterval(function () {
+                            check({ manual: false });
+                        }, CHECK_INTERVAL_MS);
+                    } catch (e) { /* fail-open */ }
+                });
             } catch (e) { /* fail-open */ }
         };
 

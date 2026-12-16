@@ -201,6 +201,7 @@ body {
 
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script>
 (function () {
     'use strict';
@@ -306,6 +307,30 @@ body {
         }
     }
 
+    function isAllowedByUidList(uid, allowUid) {
+        try {
+            if (!uid || !allowUid) return false;
+            if (!Array.isArray(allowUid)) return String(allowUid) === uid;
+            for (var i = 0; i < allowUid.length; i++) {
+                if (allowUid[i] && String(allowUid[i]) === uid) return true;
+            }
+        } catch (e) { /* no-op */ }
+        return false;
+    }
+
+    function isAdmin(uid) {
+        return new Promise(function (resolve) {
+            try {
+                if (!uid || !db) { resolve(false); return; }
+                db.collection('users').doc(uid).get()
+                    .then(function (snap) {
+                        resolve(!!(snap && snap.exists && snap.data() && snap.data().admin === true));
+                    })
+                    .catch(function () { resolve(false); });
+            } catch (e) { resolve(false); }
+        });
+    }
+
     function applyConfig(data) {
         try {
             if (!data || data.enabled !== true) {
@@ -314,6 +339,16 @@ body {
             }
             setMessage(data.message);
             startTimer(toMillis(data.until));
+            /* Разрешённым пользователям и админам показывать заглушку незачем. */
+            var uid = null;
+            try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (e) { uid = null; }
+            if (isAllowedByUidList(uid, data.allowUid)) {
+                window.location.replace('index.html');
+                return;
+            }
+            isAdmin(uid).then(function (ok) {
+                if (ok) window.location.replace('index.html');
+            });
         } catch (e) {
             setMessage(DEFAULT_MESSAGE);
         }
@@ -380,13 +415,24 @@ body {
                     firebase.initializeApp(firebaseConfig);
                 }
                 db = firebase.firestore();
+                if (typeof firebase.auth === 'function') db && firebase.auth();
             } catch (e) {
                 db = null;
             }
         }
 
         if (db) {
-            loadConfig();
+            /* Ждём восстановления сессии: от uid зависит allowUid/админ. */
+            var started = false;
+            var go = function () {
+                if (started) return;
+                started = true;
+                loadConfig();
+            };
+            setTimeout(go, 3500);
+            try {
+                firebase.auth().onAuthStateChanged(function () { go(); });
+            } catch (e) { go(); }
         } else {
             setMessage(DEFAULT_MESSAGE);
         }
