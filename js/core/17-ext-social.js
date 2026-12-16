@@ -170,7 +170,8 @@
       c.innerHTML = head + '<div class="osx-list">'+cards+'</div>';
       var sb=document.getElementById('osxStatusSave');
       if(sb) sb.addEventListener('click', function(){
-        var v=(document.getElementById('osxStatusInp').value||'').trim().slice(0,80);
+        var inp=document.getElementById('osxStatusInp');
+        var v=((inp&&inp.value)||'').trim().slice(0,80);
         ref.set({ statusText:v }, { merge:true }).then(function(){ toast('Статус обновлён', true); });
       });
     });
