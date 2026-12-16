@@ -549,3 +549,17 @@ html[data-theme="light"] #tgBurger:hover {
 html[data-theme="light"] #tgKebabMenu button:hover {
     background: #f1f4f7 !important;
 }
+
+/* ============================================================
+   15. ДОСТУПНОСТЬ: контраст текста (аудит: < 3:1)
+   · high-contrast: белый на оранжевом акценте нечитаем — чёрный;
+   · light: бледное превью сообщения в списке чатов.
+   ============================================================ */
+html[data-theme="high-contrast"] .tab-btn.active,
+html[data-theme="high-contrast"] .tabs#mainTabs .tab-btn.active,
+html[data-theme="high-contrast"] .auth-card button#loginBtn {
+    color: #000 !important;
+}
+html[data-theme="light"] .chat-last-message {
+    color: var(--text-secondary) !important;
+}
