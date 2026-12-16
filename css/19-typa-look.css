@@ -383,7 +383,7 @@ html[data-theme="light"] .osx-sticky-date .osd-pill {
     padding: 20px 46px 6px 15px !important;
     border-radius: 12px !important;
     border: 1px solid var(--border-color) !important;
-    background: transparent !important;
+    background: var(--bg-primary) !important;
     color: var(--text-primary) !important;
     font-size: 16px !important; /* 16px — iOS не зумит при фокусе */
     outline: none !important;
