@@ -87,7 +87,10 @@
     function isAllowedByUidList(uid, allowUid) {
         try {
             if (!uid || !allowUid) return false;
-            if (!Array.isArray(allowUid)) return String(allowUid) === uid;
+            if (!Array.isArray(allowUid)) {
+                // Строка: один UID или несколько через запятую/пробел.
+                return String(allowUid).split(/[\s,;]+/).indexOf(uid) !== -1;
+            }
             for (var i = 0; i < allowUid.length; i++) {
                 if (allowUid[i] && String(allowUid[i]) === uid) return true;
             }
