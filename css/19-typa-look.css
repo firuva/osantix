@@ -569,3 +569,61 @@ html[data-theme="light"] .chat-last-message {
 .tabs#mainTabs .tab-btn.active {
     background: #2478c4 !important;
 }
+
+/* ============================================================
+   16. СВЕТЛАЯ ТЕМА 1:1 С РЕФЕРЕНСОМ (ТяпаGram)
+   Палитра снята с wh35122.web4.maze-tech.ru:
+   :root{--bg:#fff;--side:#fff;--hover:#f4f4f5;--text:#000;--muted:#707579;
+         --accent:#3390ec;--border:#e4e4e7;--in:#fff;--out:#eeffde;
+         --out-text:#000;--tick:#4fae4e;--input:#f4f4f5;
+         --chatbg:linear-gradient(160deg,#dbe8c4,#b5d6a0 55%,#9cc7a4)}
+   ============================================================ */
+html[data-theme="light"] {
+    --tg-side: #fff;
+    --tg-main: #d7e3c3;
+    --tg-search: #f4f4f5;
+    --tg-hover: #f4f4f5;
+    --tg-active: #3390ec;
+    --tg-in: #fff;
+    --tg-out: #eeffde;
+    --tg-sub: #707579;
+    --tg-link: #3390ec;
+    --tg-accent2: #3390ec;
+    --tg-hangup: #e7453c;
+    --tg-ctl: rgba(0, 0, 0, .10);
+    --tg-pattern: none;
+
+    --bg-primary: #f4f4f5;
+    --bg-secondary: #fff;
+    --bg-tertiary: #f4f4f5;
+    --bg-input: #f4f4f5;
+    --border-color: #e4e4e7;
+    --text-primary: #000;
+    --text-secondary: #707579;
+    --text-muted: #707579;
+    --accent: #3390ec;
+    --accent-hover: #2b7fd6;
+    --shadow: 0 1px 2px rgba(16, 35, 47, .15);
+}
+
+/* Фон переписки — зелёный градиент как в референсе (обои пользователя его перекрывают) */
+html[data-theme="light"] .messages-container {
+    background-color: #d7e3c3 !important;
+    background-image: linear-gradient(160deg, #dbe8c4, #b5d6a0 55%, #9cc7a4) !important;
+    background-size: cover !important;
+}
+html[data-theme="light"] #rightPanel #emptyChatPlaceholder {
+    background-color: #d7e3c3 !important;
+    background-image: linear-gradient(160deg, #dbe8c4, #b5d6a0 55%, #9cc7a4) !important;
+}
+html[data-theme="light"] .chat-area { background: #f4f4f5 !important; }
+
+/* Текст пузырей: в светлой теме входящие белые, а 16-й слой красил текст в белый */
+html[data-theme="light"] .messages-container .message:not(.own) { color: #000 !important; }
+html[data-theme="light"] .messages-container .message.own,
+html[data-theme="light"] .messages-container .message.sent,
+html[data-theme="light"] .messages-container .message[data-own="1"] { color: #000 !important; }
+html[data-theme="light"] .messages-container .message.own * { color: #000 !important; }
+html[data-theme="light"] .messages-container .message .message-meta,
+html[data-theme="light"] .messages-container .message .message-meta * { color: #707579 !important; }
+html[data-theme="light"] .read-tick.seen { color: #4fae4e !important; }
