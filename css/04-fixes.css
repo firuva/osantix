@@ -1,0 +1,85 @@
+/* OSANTIX · Фиксы (osxFix3, osxFix027)
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+#osxCasinoModal{ position:fixed!important; inset:0!important; left:0!important; top:0!important; transform:none!important; display:none; align-items:flex-start; justify-content:center; background:rgba(6,7,11,.8)!important; z-index:200; padding:36px 16px; overflow-y:auto; }
+#osxCasinoModal.active{ display:flex!important; }
+#osxCasinoModal .osx-card{ width:min(680px,96vw)!important; max-width:680px!important; margin:0 auto!important; background:var(--bg-secondary,#2b2d31)!important; border:1px solid var(--border-color,#26282c)!important; border-radius:18px!important; padding:18px 20px!important; box-shadow:0 24px 70px rgba(0,0,0,.55); color:var(--text-primary,#fff)!important; }
+#osxCasinoModal .osx-card > *{ max-width:none!important; margin-left:0!important; margin-right:0!important; }
+#osxCasinoModal .osx-tabbtn{ padding:7px 12px!important; font-size:12.5px!important; border-radius:10px!important; }
+#osxCasinoModal #osxCasClose{ padding:6px 11px!important; border-radius:10px!important; flex:0 0 auto; }
+#osxCasinoModal #osxCasBody{ margin-top:14px!important; }
+#osxCasinoModal, #osxCasinoModal .osx-card, #osxCasinoModal .osx-list-item, #osxCasinoModal b, #osxCasinoModal h3, #osxCasinoModal label{ color:var(--text-primary,#fff)!important; }
+#osxCasinoModal .osx-list-item{ background:var(--bg-tertiary,#1e1f22); margin-bottom:6px; }
+@media(max-width:680px){ #osxCasinoModal .osx-card{ padding:14px!important; } #osxCasinoModal{ padding:16px 8px; } }
+
+input, textarea, select, option { color: var(--text-primary, #fff); }
+select option { background: var(--bg-secondary, #2b2d31); color: var(--text-primary, #fff); }
+input::placeholder, textarea::placeholder { color: var(--text-muted, #80848e); }
+
+:root, body { color-scheme: dark; }
+[data-theme="light"]{ color-scheme: light; }
+input[type="time"], input[type="date"], input[type="datetime-local"], input[type="number"], select { color-scheme: dark; }
+[data-theme="light"] input[type="time"], [data-theme="light"] input[type="date"], [data-theme="light"] input[type="datetime-local"], [data-theme="light"] input[type="number"], [data-theme="light"] select { color-scheme: light; }
+
+#settingsModal .modal-content > .form-group,
+#settingsModal .modal-content > #osxSettingsSection2,
+#settingsModal .modal-content > #extSettingsBlock,
+#settingsModal .modal-content > #osxCompactGroup{ display:none !important; }
+
+#settingsModal .modal-content, #aboutModal .modal-content{ position:relative; } .modal .modal-content{ position:relative; }
+#settingsModal .modal-footer, #aboutModal .modal-footer{ display:none !important; }
+.osx-x{ position:absolute; top:14px; right:14px; width:34px; height:34px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:var(--bg-tertiary,#1e1f22); border:1px solid var(--border-color,#26282c); color:var(--text-secondary,#b5bac1); font-size:15px; line-height:1; cursor:pointer; z-index:20; padding:0; transition:background .15s,color .15s,border-color .15s,transform .12s; }
+.osx-x:hover{ background:var(--red,#ed4245); color:#fff; border-color:var(--red,#ed4245); transform:translateY(-1px); }
+
+.profile-header{ position:relative; padding-bottom:10px!important; }
+.profile-actions{ display:none!important; }
+.dev-corner-btn{ position:absolute; top:10px; right:10px; z-index:4; display:inline-flex; align-items:center; gap:6px; background:rgba(0,0,0,.42); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.20); color:#fff; padding:5px 12px; border-radius:14px; font-size:11px; font-weight:600; cursor:pointer; transition:background .2s,border-color .2s,transform .15s; }
+.dev-corner-btn:hover{ background:var(--accent,#5865f2); border-color:var(--accent,#5865f2); transform:translateY(-1px); }
+
+.osx-chat-filter{ width:100%; box-sizing:border-box; margin:8px 0 4px; padding:7px 12px; border-radius:18px; border:1px solid var(--border-color,#3a3a3a); background:var(--bg-input,#1e1f22); color:var(--text-primary,#fff); font-size:12.5px; outline:none; transition:border-color .2s; }
+.osx-chat-filter:focus{ border-color:var(--accent,#5865f2); }
+.osx-chat-filter::placeholder{ color:var(--text-muted,#80848e); }
+
+#osxCasinoModal .osx-cas-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+#osxCasinoModal .osx-cas-title{ font-size:20px; font-weight:800; color:var(--text-primary,#fff)!important; }
+#osxCasinoModal #osxCasClose{ width:36px; height:36px; min-width:36px; padding:0!important; border-radius:10px!important; background:var(--bg-tertiary,#1e1f22); border:1px solid var(--border-color,#26282c); color:var(--text-secondary,#b5bac1); font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex:0 0 auto; transition:background .15s,color .15s,border-color .15s,transform .12s; }
+#osxCasinoModal #osxCasClose:hover{ background:var(--red,#ed4245); color:#fff; border-color:var(--red,#ed4245); transform:translateY(-1px); }
+#osxCasinoModal .osx-cas-tabs{ display:flex; flex-wrap:wrap; gap:6px; }
+
+#osxCasinoModal #osxCasBody .osx-list{ display:flex; flex-direction:column; gap:8px; }
+#osxCasinoModal #osxCasBody .osx-card{ background:var(--bg-tertiary,#1e1f22)!important; border:1px solid var(--border-color,#26282c)!important; border-radius:12px!important; padding:12px 14px!important; margin:0 0 12px!important; font-size:13.5px; line-height:1.45; width:auto!important; max-width:none!important; max-height:none!important; }
+#osxCasinoModal .osx-seg{ display:inline-flex; gap:4px; background:var(--bg-tertiary,#1e1f22); border:1px solid var(--border-color,#26282c); border-radius:12px; padding:4px; margin-bottom:14px; }
+#osxCasinoModal .osx-seg-b{ border:none; background:none; color:var(--text-secondary,#b5bac1); font-size:13px; font-weight:600; padding:6px 16px; border-radius:9px; cursor:pointer; transition:background .15s,color .15s; }
+#osxCasinoModal .osx-seg-b.on{ background:var(--accent,#5865f2); color:#fff; }
+#osxCasinoModal .osx-seg-b:hover:not(.on){ color:var(--text-primary,#fff); }
+#osxCasinoModal #osxCasBody .osx-toprow{ display:flex; align-items:center; gap:12px; background:var(--bg-tertiary,#1e1f22); border:1px solid transparent; padding:9px 12px; border-radius:12px; transition:background .15s; }
+#osxCasinoModal #osxCasBody .osx-toprow:hover{ background:var(--bg-secondary,#2b2d31); }
+#osxCasinoModal #osxCasBody .osx-toprow.top1{ border-color:#f5c518; background:linear-gradient(90deg,rgba(245,197,24,.13),transparent); }
+#osxCasinoModal #osxCasBody .osx-toprow.top2{ border-color:#c8cdd4; background:linear-gradient(90deg,rgba(200,205,212,.11),transparent); }
+#osxCasinoModal #osxCasBody .osx-toprow.top3{ border-color:#cd7f32; background:linear-gradient(90deg,rgba(205,127,50,.13),transparent); }
+#osxCasinoModal #osxCasBody .osx-rank{ flex:0 0 auto; min-width:34px; text-align:center; font-weight:800; font-size:14px; }
+#osxCasinoModal #osxCasBody .osx-nm{ flex:1; min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#osxCasinoModal #osxCasBody .osx-val{ flex:0 0 auto; color:var(--text-secondary,#b5bac1)!important; font-size:13px; font-weight:600; }
+#osxCasinoModal #osxCasBody .osx-vmark{ color:var(--green,#23a55a); font-weight:900; }
+#osxCasinoModal #osxCasBody .osx-gift{ flex:0 0 auto; background:var(--bg-secondary,#2b2d31); border:1px solid var(--border-color,#26282c); color:var(--text-primary,#fff); border-radius:9px; padding:5px 9px; cursor:pointer; transition:background .15s,transform .12s; }
+#osxCasinoModal #osxCasBody .osx-gift:hover{ background:var(--accent,#5865f2); color:#fff; transform:scale(1.05); }
+#osxCasinoModal #osxCasBody .osx-statusrow{ display:flex; gap:8px; margin-top:10px; }
+#osxCasinoModal #osxCasBody .osx-statusrow input{ flex:1; background:var(--bg-secondary,#2b2d31); border:1px solid var(--border-color,#26282c); color:var(--text-primary,#fff); border-radius:9px; padding:8px 10px; font-size:13px; outline:none; }
+#osxCasinoModal #osxCasBody .osx-statusrow button, #osxCasinoModal #osxCasBody #osxNewsPost{ background:var(--accent,#5865f2); border:none; color:#fff; border-radius:9px; padding:8px 14px; cursor:pointer; font-weight:600; }
+#osxCasinoModal #osxCasBody .osx-ach{ display:flex; align-items:center; gap:12px; background:var(--bg-tertiary,#1e1f22); border:1px solid var(--border-color,#26282c); padding:11px 12px; border-radius:12px; opacity:.6; }
+#osxCasinoModal #osxCasBody .osx-ach.got{ opacity:1; border-color:var(--green,#23a55a); }
+#osxCasinoModal #osxCasBody .osx-ach-ic{ font-size:22px; flex:0 0 auto; }
+#osxCasinoModal #osxCasBody .osx-ach small{ color:var(--text-secondary,#b5bac1); }
+#osxCasinoModal #osxCasBody .osx-ach-st{ margin-left:auto; flex:0 0 auto; }
+#osxCasinoModal #osxCasBody .osx-quest{ display:flex; align-items:center; gap:12px; background:var(--bg-tertiary,#1e1f22); border:1px solid var(--border-color,#26282c); padding:11px 12px; border-radius:12px; }
+#osxCasinoModal #osxCasBody .osx-quest > div{ min-width:0; }
+#osxCasinoModal #osxCasBody .osx-bar{ height:6px; background:var(--bg-primary,#0e0e10); border-radius:6px; margin-top:7px; overflow:hidden; }
+#osxCasinoModal #osxCasBody .osx-bar i{ display:block; height:100%; background:var(--accent,#5865f2); border-radius:6px; transition:width .3s; }
+#osxCasinoModal #osxCasBody .osx-claim{ flex:0 0 auto; background:var(--green,#23a55a); border:none; color:#fff; border-radius:9px; padding:7px 12px; cursor:pointer; font-weight:700; font-size:12.5px; }
+#osxCasinoModal #osxCasBody .osx-claim:hover{ filter:brightness(1.08); }
+#osxCasinoModal #osxCasBody .osx-done{ flex:0 0 auto; color:var(--green,#23a55a); font-weight:700; font-size:12.5px; }
+#osxCasinoModal #osxCasBody .osx-prog{ flex:0 0 auto; color:var(--text-secondary,#b5bac1); font-weight:600; font-size:12.5px; }
+#osxCasinoModal #osxCasBody .osx-news{ background:var(--bg-tertiary,#1e1f22); border:1px solid var(--border-color,#26282c); padding:11px 13px; border-radius:12px; }
+#osxCasinoModal #osxCasBody .osx-news small{ color:var(--text-muted,#80848e); display:block; margin-top:6px; font-size:11px; }
+#osxCasinoModal #osxCasBody #osxNewsInput{ width:100%; background:var(--bg-secondary,#2b2d31); border:1px solid var(--border-color,#26282c); color:var(--text-primary,#fff); border-radius:10px; padding:9px; margin-bottom:8px; resize:vertical; outline:none; }
+#osxCasinoModal #osxCasBody .osx-empty{ color:var(--text-muted,#80848e); text-align:center; padding:18px; }

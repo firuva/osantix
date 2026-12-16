@@ -1,0 +1,28 @@
+/* OSANTIX · Левая панель папок — финальные фиксы
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ===== Багфиксы мобильного нижнего левого угла ===== */
+/* Плавающая синяя кнопка сайдбара дублирует бургер в шапке списка чатов — убрана */
+.sidebar-toggle{ display:none !important; }
+/* Бабл «печатает…» и липкая дата видны только когда открыт чат */
+.messenger-ui:not(:has(.chat-area.active)) .osx-typing-bubble{ display:none !important; }
+.messenger-ui:not(:has(.chat-area.active)) .osx-sticky-date{ display:none !important; }
+/* Папки-вкладки заменены левой панелью */
+#folderTabs{ display:none !important; }
+#tgBurger{ display:none !important; }
+
+/* ===== Левая панель папок в стиле Telegram ===== */
+.sidebar{ padding-left:56px !important; }
+#tgRail{ position:absolute; left:0; top:0; bottom:0; width:56px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 0 10px; background:var(--tg-side,#17212b); border-right:1px solid rgba(255,255,255,.06); z-index:6; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+#tgRail::-webkit-scrollbar{ display:none; }
+.tg-rail-item{ position:relative; width:44px; height:44px; flex:0 0 44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:19px; cursor:pointer; background:transparent; border:none; color:var(--text-primary); transition:background .15s, transform .12s; padding:0; }
+.tg-rail-item:hover{ background:var(--tg-hover,#202b36); }
+.tg-rail-item:active{ transform:scale(.94); }
+.tg-rail-item.active{ background:var(--tg-active,#2b5278); }
+#tgRailBurger{ color:var(--text-secondary); font-size:18px; }
+#tgRailAdd{ color:var(--tg-sub,#708499); font-size:22px; }
+.tg-rail-badge{ position:absolute; top:1px; right:1px; min-width:18px; height:18px; border-radius:10px; background:#3390ec; color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 4px; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+.tg-rail-sep{ width:32px; height:1px; background:rgba(255,255,255,.08); margin:4px 0; flex:0 0 auto; }
+html[data-theme="light"] #tgRail{ background:#ffffff; border-right:1px solid #e4e8ec; }
+html[data-theme="light"] .tg-rail-sep{ background:#e4e8ec; }
+@media (max-width:768px){ #tgRail{ width:52px; } .sidebar{ padding-left:52px !important; } .tg-rail-item{ width:42px; height:42px; flex-basis:42px; } }

@@ -1,0 +1,37 @@
+/* OSANTIX · Бейджи присутствия на аватарах
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ===== Бейджи онлайна/устройства на аватарках ===== */
+.osx-dev-badge{ position:absolute; right:-2px; bottom:-2px; z-index:2; width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; line-height:1; background:var(--tg-side,#17212b); box-shadow:0 1px 3px rgba(0,0,0,.45); pointer-events:none; }
+.cn-ellip{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; flex:1 1 0 !important; }
+.chat-item .chat-name{ display:flex !important; align-items:center; flex-wrap:nowrap !important; min-width:0; overflow:hidden; }
+.chat-item .chat-time{ flex:0 0 auto !important; white-space:nowrap; }
+.chat-item .chat-unread-badge{ flex:0 0 auto !important; }
+.chat-item .chat-pin-btn, .chat-item .chat-fold-btn, .chat-item .chat-arch-btn{ display:none !important; }
+.chat-item:hover .chat-pin-btn, .chat-item:hover .chat-fold-btn, .chat-item:hover .chat-arch-btn{ display:inline-block !important; }
+.chat-item .chat-name{ flex-wrap:nowrap; }
+.chat-item .chat-info{ min-width:0; }
+.osx-dev-badge.osx-dev-dot{ background:#2cc65e; border:2px solid var(--tg-side,#17212b); }
+/* страховка: бейдж не должен всплывать за пределами аватарной обёртки */
+.chat-item .osx-dev-badge{ pointer-events:none; }
+.chat-ava-wrap{ position:relative; flex:0 0 54px; width:54px; height:54px; }
+.chat-ava-wrap .chat-avatar{ width:54px !important; height:54px !important; max-width:none !important; }
+#chatHeaderAvatarWrapper{ position:relative; }
+#chatHeaderDevBadge{ position:absolute; right:-2px; bottom:-2px; }
+#chatHeaderDevBadge .osx-dev-badge{ width:18px; height:18px; font-size:11px; }
+#tgDrawer .tg-dhead{ position:relative; }
+/* бейдж устройства — в правый нижний край аватара, кайма в цвет шапки */
+#tgDrawerDevBadge{ position:absolute; left:0; top:0; z-index:3; }
+#tgDrawerDevBadge .osx-dev-badge{ right:auto !important; bottom:auto !important; left:58px !important; top:58px !important; width:22px; height:22px; font-size:13px; border-radius:50%; background:#2b5278 !important; border:2px solid #2b5278 !important; box-shadow:0 1px 3px rgba(0,0,0,.35); }
+html[data-theme="light"] #tgDrawerDevBadge .osx-dev-badge{ background:#3390ec !important; border-color:#3390ec !important; }
+#tgDrawer .tg-davatar, #tgDrawer .tg-davatar-fallback{ position:relative; z-index:1; }
+/* настройки: ряд-переключатель в стиле Telegram */
+.osx-set-row{ display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; background:var(--bg-tertiary,#1e1f22); border:1px solid transparent; margin-bottom:8px; cursor:pointer; transition:border-color .15s; }
+.osx-set-row:hover{ border-color:var(--accent,#3390ec); }
+.osx-set-row .osx-set-row-t{ flex:1; min-width:0; }
+.osx-set-row .osx-set-row-t b{ display:block; font-size:13.5px; color:var(--text-primary); font-weight:600; }
+.osx-set-row .osx-set-row-t small{ display:block; font-size:12px; color:var(--text-muted); margin-top:2px; }
+.osx-set-row .tg-switch{ flex:0 0 38px; }
+/* настройки: список-карточки в панели */
+#settingsModal .osx-set-panel .form-group{ background:var(--bg-tertiary,#1e1f22); border:1px solid transparent; border-radius:14px; }
+#settingsModal .osx-set-panel .form-group:hover{ border-color:rgba(51,144,236,.35); }

@@ -1,0 +1,179 @@
+/* OSANTIX · Telegram v60–v73: меню, тосты, группировка, пузыри
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ===== Telegram-style "Ещё" header overflow menu ===== */
+.osx-more-menu{ position:fixed; z-index:13000; min-width:204px; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.35); padding:6px; display:none; flex-direction:column; gap:2px; }
+.osx-more-menu.show{ display:flex; }
+@media (prefers-reduced-motion: no-preference){
+  .osx-more-menu.show{ animation:osxMoreIn .14s ease; }
+  @keyframes osxMoreIn{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+}
+.osx-more-item{ display:flex; align-items:center; gap:11px; width:100%; padding:9px 12px; background:none; border:none; color:var(--text-primary); font-size:13.5px; text-align:left; border-radius:8px; cursor:pointer; transition:background .12s ease; }
+.osx-more-item i{ width:16px; text-align:center; color:var(--text-secondary); font-size:13px; }
+.osx-more-item:hover{ background:var(--bg-tertiary); }
+.osx-more-item.danger{ color:#ff6b6b; }
+.osx-more-item.danger i{ color:#ff6b6b; }
+#osxMoreBtn i{ pointer-events:none; }
+
+/* ===== global UI scale control (Settings -> Прочее) ===== */
+.osx-scale-row{ margin-top:12px; }
+.osx-scale-label{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--text-secondary); margin-bottom:9px; }
+.osx-scale-grp{ display:flex; gap:8px; }
+.osx-scale-btn{ flex:1 1 0; padding:9px 0; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-tertiary); color:var(--text-primary); font-weight:700; cursor:pointer; line-height:1; transition:transform .12s ease, background .14s ease, border-color .14s ease, color .14s ease; }
+.osx-scale-btn[data-osx-scale="0.9"]{ font-size:12px; }
+.osx-scale-btn[data-osx-scale="1"]{ font-size:15px; }
+.osx-scale-btn[data-osx-scale="1.1"]{ font-size:17px; }
+.osx-scale-btn[data-osx-scale="1.2"]{ font-size:19px; }
+.osx-scale-btn:hover{ border-color:var(--accent); }
+.osx-scale-btn:active{ transform:scale(.94); }
+.osx-scale-btn.osx-on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+
+/* ===== in-app new-message toasts ===== */
+.osx-msg-toast-wrap{ position:fixed; top:14px; right:14px; z-index:13500; display:flex; flex-direction:column; gap:8px; max-width:330px; width:calc(100vw - 28px); pointer-events:none; }
+.osx-msg-toast{ pointer-events:auto; display:flex; align-items:center; gap:10px; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,.42); padding:10px 12px; cursor:pointer; transform:translateX(120%); opacity:0; transition:transform .26s cubic-bezier(.4,0,.2,1), opacity .26s ease, border-color .14s ease; }
+.osx-msg-toast.show{ transform:translateX(0); opacity:1; }
+.osx-msg-toast:hover{ border-color:var(--accent); }
+.osx-mt-ava{ width:40px; height:40px; border-radius:50%; object-fit:cover; flex:0 0 auto; background:var(--bg-tertiary); }
+.osx-mt-body{ flex:1 1 auto; min-width:0; }
+.osx-mt-name{ font-size:13.5px; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.osx-mt-text{ font-size:12.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+.osx-mt-x{ flex:0 0 auto; background:none; border:none; color:var(--text-muted); font-size:18px; line-height:1; cursor:pointer; padding:2px 6px; border-radius:7px; transition:background .12s ease, color .12s ease; }
+.osx-mt-x:hover{ color:var(--text-primary); background:var(--bg-tertiary); }
+@media (prefers-reduced-motion: reduce){ .osx-msg-toast{ transition:opacity .2s ease; transform:none; } }
+@media (max-width:560px){ .osx-msg-toast-wrap{ top:auto; bottom:86px; right:10px; left:10px; width:auto; max-width:none; } }
+
+/* ===== grouped consecutive messages (same sender) ===== */
+#messagesContainer .message.osx-grp-first{ margin-top:10px !important; }
+#messagesContainer .message.osx-grp-cont{ margin-top:2px !important; }
+#messagesContainer .message.osx-grp-cont .message-info{ display:none !important; }
+/* tighter inner corners so a run of bubbles reads as one stack */
+#messagesContainer .message:not(.own).osx-grp-has-next{ border-bottom-left-radius:7px !important; }
+#messagesContainer .message:not(.own).osx-grp-cont{ border-top-left-radius:7px !important; }
+#messagesContainer .message.own.osx-grp-has-next{ border-bottom-right-radius:7px !important; }
+#messagesContainer .message.own.osx-grp-cont{ border-top-right-radius:7px !important; }
+
+/* ===== floating sticky date pill while scrolling ===== */
+.osx-sticky-date{ position:fixed; z-index:60; transform:translate(-50%,0); background:var(--bg-tertiary); color:var(--text-secondary); border:1px solid var(--border-color); border-radius:999px; padding:3px 12px; font-size:12px; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.32); pointer-events:none; opacity:0; transition:opacity .2s ease; white-space:nowrap; max-width:60vw; overflow:hidden; text-overflow:ellipsis; }
+.osx-sticky-date.show{ opacity:.96; }
+.messenger-ui:not(:has(.chat-area.active)) .osx-sticky-date{ display:none !important; }
+
+/* ===== animated typing bubble in conversation ===== */
+.osx-typing-bubble{ position:fixed; z-index:55; display:inline-flex; align-items:center; gap:4px; background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:14px; padding:8px 12px; box-shadow:0 2px 10px rgba(0,0,0,.28); pointer-events:none; opacity:0; transform:translateY(6px); transition:opacity .2s ease, transform .2s ease; }
+.osx-typing-bubble.show{ opacity:1; transform:translateY(0); }
+.osx-typing-bubble .osx-td{ width:7px; height:7px; border-radius:50%; background:var(--text-secondary); display:inline-block; animation:osxTypingDot 1.2s infinite ease-in-out; }
+.osx-typing-bubble .osx-td:nth-child(2){ animation-delay:.18s; }
+.osx-typing-bubble .osx-td:nth-child(3){ animation-delay:.36s; }
+@keyframes osxTypingDot{ 0%,60%,100%{ transform:translateY(0); opacity:.5; } 30%{ transform:translateY(-4px); opacity:1; } }
+@media (prefers-reduced-motion: reduce){ .osx-typing-bubble .osx-td{ animation:none; } }
+
+/* ===== FIX: declutter bottom-left floating controls ===== */
+/* Legacy floating theme switcher duplicates Settings -> тема; hide to clean the corner */
+.theme-switcher{ display:none !important; }
+/* Clean 2-stack: settings gear (bottom) -> palette button -> palette popup (opens upward) */
+#osxGearBtn{ left:14px !important; bottom:14px !important; z-index:132 !important; }
+.osx-theme-btn{ left:16px !important; bottom:70px !important; z-index:131 !important; }
+.osx-theme-pop{ left:16px !important; bottom:122px !important; z-index:1996 !important; }
+@media(max-width:880px){
+  #osxGearBtn{ left:12px !important; bottom:12px !important; }
+  .osx-theme-btn{ left:12px !important; bottom:64px !important; }
+  .osx-theme-pop{ left:12px !important; bottom:114px !important; }
+}
+/* Palette must never float on top of an open dialog/settings */
+body:has(.modal.active) .osx-theme-btn,
+body:has(.modal.active) .osx-theme-pop,
+body:has(.osx-modal.active) .osx-theme-pop,
+body:has(#osxHkModal.show) .osx-theme-pop{ opacity:0 !important; pointer-events:none !important; visibility:hidden !important; }
+
+/* ===== Accessible focus (scoped to interactive elements only) ===== */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible,
+input:focus-visible, textarea:focus-visible, select:focus-visible,
+.icon-btn:focus-visible, .small-btn:focus-visible, .osx-btn:focus-visible,
+.tab-btn:focus-visible, .chat-item:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+button, .icon-btn, .small-btn, .osx-btn, [role="button"], .tab-btn, .osx-theme-btn, #osxGearBtn{ cursor:pointer; }
+.icon-btn, .small-btn, .osx-theme-btn, #osxGearBtn, .tab-btn{ -webkit-tap-highlight-color:transparent; user-select:none; }
+
+/* ===== Unified scrollbars (fix inconsistent 4px vs 10px, missing thumb) ===== */
+*::-webkit-scrollbar{ width:9px !important; height:9px !important; }
+*::-webkit-scrollbar-track{ background:transparent !important; }
+*::-webkit-scrollbar-thumb{ background:var(--border-color,#3a3c42) !important; border-radius:8px !important; border:2px solid transparent !important; background-clip:padding-box !important; }
+*::-webkit-scrollbar-thumb:hover{ background:var(--accent,#5865f2) !important; background-clip:padding-box !important; }
+* { scrollbar-width:thin; scrollbar-color:var(--border-color,#3a3c42) transparent; }
+
+/* ============ OSANTIX UI refresh — cohesive large-scale polish ============ */
+
+/* ---- Buttons: unified feel ---- */
+.osx-btn, .small-btn, .btn-secondary, .btn-primary{ border-radius:12px !important; font-weight:600 !important; letter-spacing:.1px; }
+.osx-btn:hover, .small-btn:hover, .btn-secondary:hover, .btn-primary:hover{ box-shadow:0 4px 14px rgba(0,0,0,.22); }
+.osx-btn:active, .small-btn:active, .btn-secondary:active, .btn-primary:active{ transform:translateY(1px) scale(.99) !important; }
+button:disabled, .osx-btn:disabled, .small-btn:disabled, .btn-primary:disabled{ opacity:.5 !important; cursor:not-allowed !important; transform:none !important; box-shadow:none !important; }
+/* explicit primary buttons get the accent gradient */
+.btn-primary, .osx-btn.primary, .osx-btn.osx-primary{ background:var(--osx-grad) !important; color:#fff !important; border:none !important; }
+
+/* ---- Icon buttons (keep round) ---- */
+.icon-btn:hover{ box-shadow:0 3px 10px rgba(0,0,0,.22); }
+.osx-x:hover{ background:var(--accent) !important; color:#fff !important; border-color:var(--accent) !important; }
+
+/* ---- Inputs: consistent focus ring ---- */
+.search-input, .text-input, .osx-input, .input-area textarea, textarea.text-input{ border-radius:12px !important; transition:border-color .15s, box-shadow .15s, background .15s !important; }
+.search-input:focus, .text-input:focus, .osx-input:focus, .input-area textarea:focus{ border-color:var(--accent) !important; box-shadow:0 0 0 3px var(--osx-soft2) !important; }
+
+/* ---- Chat / friend list items ---- */
+.chat-item, .friend-item{ border-radius:12px !important; position:relative; }
+.chat-item:hover, .friend-item:hover{ background:var(--bg-tertiary) !important; }
+.chat-item.active{ background:var(--osx-soft) !important; box-shadow:inset 3px 0 0 var(--accent); }
+
+/* ---- Tabs ---- */
+.tab-btn{ border-radius:10px 10px 0 0; }
+.tab-btn.active{ background:var(--osx-soft); }
+
+/* ---- Avatars: subtle ring + hover ---- */
+.chat-avatar{ box-shadow:0 0 0 1px var(--border-color); transition:transform .15s, box-shadow .15s; }
+.chat-item:hover .chat-avatar{ transform:scale(1.04); }
+
+/* ---- Cards, modals, popovers elevation ---- */
+.modal-content{ box-shadow:var(--osx-elev-2) !important; }
+.osx-theme-pop, .osx-quick-pop, .post-options-menu, .emoji-pop{ border-radius:14px !important; box-shadow:var(--osx-elev-2) !important; }
+
+/* ---- Toast refinement ---- */
+.toast{ border-radius:14px !important; box-shadow:var(--osx-elev-2) !important; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+
+/* ---- Dividers & selection ---- */
+hr, .divider{ border-color:var(--border-color) !important; opacity:.6; }
+::selection{ background:var(--osx-soft2); color:var(--text-primary); }
+
+/* ---- Respect reduced motion globally ---- */
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; } }
+
+/* Profile card refresh v0.2.71 */
+#viewProfileModal .osx-vp-ava{width:80px!important;height:80px!important;object-fit:cover;border-radius:50%!important;}
+#viewProfileModal .osx-vp-ava-wrap{width:80px!important;height:80px!important;}
+#viewProfileModal .osx-vp-name{font-size:19px;}
+.osx-vp-uname{font-size:13px;color:var(--text-muted);margin:2px 0 6px;font-weight:500;}
+.osx-friend-chip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-left:6px;font-size:10px;border-radius:50%;background:var(--osx-soft2,rgba(88,101,242,.2));color:var(--accent);vertical-align:middle;}
+.osx-friend-chip i{font-size:10px;margin:0;}
+.osx-vp-actions .small-btn{padding:7px 14px!important;font-size:13px!important;border-radius:10px!important;}
+.osx-vp-actions .osx-danger-btn{width:34px;min-width:34px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;background:transparent!important;color:var(--text-muted)!important;border:1px solid var(--border-color)!important;opacity:.5;transition:all .15s ease;}
+.osx-vp-actions .osx-danger-btn:hover{opacity:1;color:#fff!important;background:var(--red,#ed4245)!important;border-color:var(--red,#ed4245)!important;}
+.osx-vp-actions .osx-danger-btn i{margin:0;}
+.osx-vp-fp{display:none!important;margin-top:8px;font-size:12px;color:var(--text-muted);align-items:center;gap:8px;}
+.osx-vp-fp.show{display:flex!important;}
+.osx-vp-fp code{background:var(--bg-tertiary);padding:2px 6px;border-radius:6px;font-size:11px;}
+.osx-vp-fp a{color:var(--accent);font-size:11px;text-decoration:none;}
+.osx-vp-verify{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:9px;border:1px solid var(--border-color);background:transparent;color:var(--text-secondary);cursor:pointer;transition:all .15s ease;margin-top:6px;}
+.osx-vp-verify:hover{color:var(--accent);border-color:var(--accent);}
+#viewProfileModal .osx-vp-banner,#viewProfileModal .osx-vp-name,#viewProfileModal .osx-vp-ava-wrap{cursor:default;} #viewProfileModal .osx-vp-drag-handle{cursor:grab;}
+#viewProfileModal.dragging .osx-vp{transition:none!important;}
+
+/* #11: three composer buttons (emoji/stickers/quick) merged into one */
+.osx-compose-menu{ position:absolute; bottom:54px; left:8px; width:min(232px,76vw); background:var(--bg-secondary); border:1px solid var(--border-color); border-radius:14px; padding:6px; box-shadow:var(--osx-elev-2,0 10px 32px rgba(0,0,0,.34)); z-index:70; display:flex; flex-direction:column; gap:2px; opacity:0; transform:translateY(8px); pointer-events:none; transition:opacity .16s ease, transform .16s ease; }
+.osx-compose-menu.show{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.osx-compose-item{ display:flex; align-items:center; gap:10px; padding:5px 8px; border-radius:10px; cursor:pointer; transition:background .12s; }
+.osx-compose-item:hover{ background:var(--bg-tertiary); }
+.osx-compose-item .icon-btn.osx-in-compose{ pointer-events:none; width:32px; height:32px; min-width:32px; margin:0; font-size:17px; display:flex; align-items:center; justify-content:center; }
+.osx-compose-item > span{ font-size:13.5px; color:var(--text-primary); }
+#osxComposeBtn{ font-size:19px; }
+#osxComposeBtn.active{ color:var(--accent); }
+@media (prefers-reduced-motion: reduce){ .osx-compose-menu{ transition:opacity .12s ease; transform:none; } }
+
+/* #10: narrow the clickable sender-name zone so the profile no longer opens when clicking empty space on the name line */
+#messagesContainer .message-info{ width:-moz-fit-content !important; width:fit-content !important; max-width:100% !important; }

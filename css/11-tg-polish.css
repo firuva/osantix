@@ -1,0 +1,110 @@
+/* OSANTIX · Telegram-полировка v56–v59
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ===== OSANTIX UI polish v56 ===== */
+/* text selection tint */
+::selection{ background:color-mix(in srgb, var(--accent,#5865f2) 38%, transparent); }
+/* refined themed scrollbars */
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-thumb{ background:var(--border-color,#3a3d44); border-radius:8px; border:2px solid transparent; background-clip:padding-box; }
+*::-webkit-scrollbar-thumb:hover{ background:var(--accent,#5865f2); background-clip:padding-box; }
+*::-webkit-scrollbar-track{ background:transparent; }
+* { scrollbar-width:thin; scrollbar-color:var(--border-color,#3a3d44) transparent; }
+/* sidebar chat items: hover + active accent bar */
+.chat-item{ position:relative; }
+.chat-item:hover{ background:var(--bg-tertiary,#1e1f22) !important; }
+.chat-item.active::before,.chat-item.osx-active::before,.chat-item.selected::before{ content:''; position:absolute; left:0; top:14%; bottom:14%; width:3px; border-radius:0 3px 3px 0; background:var(--accent,#5865f2); }
+/* avatar hover ring */
+.chat-avatar,.chat-header-avatar{ transition:box-shadow .15s ease, transform .15s ease; }
+.chat-item:hover .chat-avatar{ box-shadow:0 0 0 2px var(--accent,#5865f2); }
+.chat-header-avatar{ cursor:pointer; }
+.chat-header-avatar:hover{ transform:scale(1.05); box-shadow:0 0 0 2px var(--accent,#5865f2); }
+/* button press feedback */
+.icon-btn{ transition:transform .12s ease, background .15s ease, color .15s ease; }
+.icon-btn:hover{ color:var(--accent,#5865f2); }
+.icon-btn:active,.small-btn:active,.btn-secondary:active,.header-call-btn:active,.edit-profile-btn:active,.auth-btn:active,.create-post-btn:active{ transform:scale(.95); }
+/* keyboard focus visibility */
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{ outline:2px solid var(--accent,#5865f2); outline-offset:2px; }
+/* message subtle elevation on hover (no layout shift) */
+.message{ transition:box-shadow .15s ease; }
+.message:hover{ box-shadow:0 2px 10px rgba(0,0,0,.18); }
+/* input focus glow */
+.search-input:focus,.text-input:focus,.osx-input:focus,#messageInput:focus{ border-color:var(--accent,#5865f2) !important; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent,#5865f2) 22%, transparent) !important; }
+/* smoother modal entrance */
+@media (prefers-reduced-motion: no-preference){
+  .modal.active .modal-content{ animation:osxModalIn .26s cubic-bezier(.2,.8,.2,1); }
+  @keyframes osxModalIn{ from{ opacity:0; transform:translateY(14px) scale(.985); } to{ opacity:1; transform:none; } }
+}
+
+/* ===== OSANTIX UI polish v57 ===== */
+/* empty states: softer, centered text */
+.osx-empty,.osx-feed-empty,.osx-sp-empty{ color:var(--text-muted) !important; text-align:center; padding:36px 22px; line-height:1.55; }
+/* scroll-to-bottom button micro-interaction */
+.osx-scroll-btn{ transition:transform .15s ease, opacity .2s ease, box-shadow .15s ease; }
+.osx-scroll-btn:hover{ transform:translateY(-2px) scale(1.06); box-shadow:0 6px 18px rgba(0,0,0,.28); }
+.osx-scroll-btn:active{ transform:scale(.93); }
+/* composer icon buttons lift on hover */
+.input-area .icon-btn:hover{ transform:translateY(-1px) scale(1.08); }
+/* reaction "mine" subtle accent glow */
+.reaction-chip.mine{ box-shadow:0 0 0 1px var(--accent); }
+/* date separator: gentle blur backdrop */
+.date-sep{ backdrop-filter:blur(4px); }
+/* links inside messages: accent underline */
+.message a{ color:var(--accent); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--accent) 45%, transparent); transition:border-color .14s ease; }
+.message a:hover{ border-bottom-color:var(--accent); }
+/* composer focus-within glow */
+.input-area:focus-within{ box-shadow:0 -1px 0 0 color-mix(in srgb, var(--accent) 35%, transparent) inset; }
+
+/* ===== OSANTIX UI polish v58 ===== */
+/* mentions & hashtags feel interactive */
+.osx-mention,.osx-hashtag{ cursor:pointer; }
+.osx-mention:hover,.osx-hashtag:hover{ text-decoration:underline; }
+/* inline code: subtle border for definition */
+.message code{ border:1px solid rgba(127,127,127,.22); }
+/* reply banner: gentle slide-in */
+@media (prefers-reduced-motion: no-preference){
+  #replyBanner.show{ animation:osxRbIn .18s ease; }
+  @keyframes osxRbIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+}
+#replyBanner .rb-close{ transition:transform .12s ease, color .12s ease; }
+#replyBanner .rb-close:hover{ transform:scale(1.18) rotate(90deg); }
+/* lightbox close/download buttons micro-interaction */
+.osx-lightbox-x,.osx-lightbox-dl{ transition:transform .14s ease, background .14s ease; }
+.osx-lightbox-x:hover,.osx-lightbox-dl:hover{ transform:scale(1.08); }
+
+/* ===== compact Telegram-style profile card v59 ===== */
+#viewProfileModal .modal-content{ max-width:330px !important; }
+.osx-vp-banner{ height:84px !important; }
+.osx-vp-ava-wrap{ width:76px !important; height:76px !important; margin:-38px auto 0 !important; }
+.osx-vp-ava{ width:76px !important; height:76px !important; border-width:3px !important; }
+.osx-vp-dot{ width:15px !important; height:15px !important; right:4px !important; bottom:4px !important; }
+.osx-vp-main{ padding:7px 16px 16px !important; }
+.osx-vp-name{ font-size:17.5px !important; gap:6px !important; }
+/* status directly under the name, Telegram-style */
+.osx-vp-main > .osx-vp-status{ display:block; margin:3px 0 0 !important; font-size:12.5px; color:var(--text-muted); }
+.osx-vp-main > .osx-vp-status::before{ content:"" !important; margin:0 !important; }
+.osx-vp-main > .osx-vp-status.on{ color:var(--green,#3ba55d); }
+.osx-vp-meta{ margin:6px 0 0 !important; gap:6px !important; }
+.osx-vp-uname{ font-size:12.5px !important; margin:0 !important; color:var(--text-secondary); }
+.osx-friend-chip{ font-size:11px !important; padding:1px 8px !important; }
+.osx-vp-bio{ font-size:12.5px !important; margin:8px 0 2px !important; line-height:1.4 !important; }
+/* fingerprint row + icon-only verify button */
+.osx-vp-sec{ display:flex !important; align-items:center; gap:8px; justify-content:center; margin:9px 0 2px !important; }
+.osx-vp-fp{ font-size:10.5px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; max-width:76%; overflow:hidden; }
+.osx-vp-fp code{ font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.osx-vp-verify{ flex:0 0 auto; width:30px; height:30px; border-radius:9px; border:1px solid var(--border-color); background:var(--bg-tertiary); color:var(--accent); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; font-size:14px; transition:transform .12s ease, background .14s ease, border-color .14s ease; }
+.osx-vp-verify:hover{ transform:translateY(-1px); border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); }
+.osx-vp-verify:active{ transform:scale(.92); }
+/* smaller, evenly-sized action buttons */
+.osx-vp-actions{ margin-top:12px !important; gap:7px !important; }
+.osx-vp-actions .small-btn{ min-width:0 !important; flex:1 1 0 !important; padding:8px 10px !important; font-size:12.5px !important; border-radius:10px !important; gap:5px !important; }
+/* compact own-profile hint */
+.osx-vp-hint{ margin-top:10px !important; font-size:10.5px !important; opacity:.7 !important; }
+
+/* ===== small details across the app ===== */
+.friend-item{ transition:background .14s ease; border-radius:10px; }
+.friend-item:hover{ background:var(--bg-tertiary); }
+.tab-btn{ transition:background .14s ease, color .14s ease, transform .12s ease; }
+.tab-btn:active{ transform:scale(.96); }
+.post-header{ transition:opacity .14s ease; }
+.post-header:hover{ opacity:.85; }

@@ -1,0 +1,536 @@
+/* OSANTIX · Telegram final: основной визуальный слой
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ============================================================================
+   OSANTIX · telegram-theme.css  (loads LAST — final visual layer)
+   Telegram Desktop look: dark "Night" palette + light "Day" palette.
+   Pure CSS, no external URLs. Read-only companion for index.html.
+   ============================================================================ */
+
+/* ============================================================
+   1. TELEGRAM PALETTE — CSS variables for :root (dark) and light
+   ============================================================ */
+:root:not([data-theme]),
+html[data-theme="dark"] {
+    /* Telegram Desktop Night tokens */
+    --tg-side: #17212b;   /* left chat-list column          */
+    --tg-main: #0e1621;   /* conversation / main area       */
+    --tg-search: #242f3d; /* rounded search / input field   */
+    --tg-hover: #202b36;  /* row hover                      */
+    --tg-active: #2b5278; /* selected row / own bubble      */
+    --tg-in: #182533;     /* incoming bubble                */
+    --tg-out: #2b5278;    /* outgoing bubble                */
+    --tg-sub: #708499;    /* secondary text (time, preview) */
+    --tg-link: #6ab7ff;
+    --tg-accent2: #3390ec;/* bright blue (send, links, beta)*/
+    --tg-hangup: #e7453c;
+    --tg-ctl: rgba(255, 255, 255, 0.12);
+    --tg-pattern: radial-gradient(rgba(255, 255, 255, 0.016) 1px, transparent 1.4px);
+    /* Re-map the app's core variables so legacy rules follow Telegram */
+    --bg-primary: #0e1621;
+    --bg-secondary: #17212b;
+    --bg-tertiary: #17212b;
+    --bg-input: #242f3d;
+    --border-color: #101921;
+    --text-primary: #ffffff;
+    --text-secondary: #a8b4bf;
+    --text-muted: #708499;
+    --accent: #5288c1;
+    --accent-hover: #4a7bad;
+    --green: #4dcd5e;
+    --red: #e7453c;
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    --transition: 0.15s;
+}
+
+html[data-theme="light"] {
+    /* Telegram Desktop Day tokens */
+    --tg-side: #ffffff;
+    --tg-main: #f4f4f5;
+    --tg-search: #f4f4f5;
+    --tg-hover: #eceff3;
+    --tg-active: #3390ec;
+    --tg-in: #ffffff;
+    --tg-out: #effdde;
+    --tg-sub: #8b98a5;
+    --tg-link: #3390ec;
+    --tg-accent2: #3390ec;
+    --tg-hangup: #e7453c;
+    --tg-ctl: rgba(0, 0, 0, 0.10);
+    --tg-pattern: radial-gradient(rgba(16, 35, 60, 0.028) 1px, transparent 1.4px);
+    --bg-primary: #f4f4f5;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f4f4f5;
+    --bg-input: #f4f4f5;
+    --border-color: #e3e6e9;
+    --text-primary: #000000;
+    --text-secondary: #4e5a66;
+    --text-muted: #8b98a5;
+    --accent: #3390ec;
+    --accent-hover: #2b7fd6;
+    --shadow: 0 8px 28px rgba(16, 35, 60, 0.14);
+}
+
+/* ============================================================
+   2. LAYOUT & SIDEBAR — chat list, search bar, folder pills
+   ============================================================ */
+html .app-container,
+html .messenger-ui { background: var(--tg-main) !important; }
+
+.sidebar { background: var(--tg-side) !important; border-right: 1px solid transparent !important; }
+
+/* --- Top bar: hamburger + rounded search field #242f3d --- */
+#tgTopBar { padding: 9px 10px 7px !important; }
+#tgSearchWrap { background: var(--tg-search) !important; border-radius: 22px !important; box-shadow: none !important; }
+#tgSearchWrap:focus-within { box-shadow: 0 0 0 2px var(--tg-accent2) !important; }
+#tgBurger:hover { background: var(--tg-hover) !important; color: var(--text-primary) !important; }
+#tgSearch::placeholder { color: var(--tg-sub) !important; }
+
+/* --- Filter / search inputs inside the sidebar --- */
+.sidebar .search-input,
+.sidebar .osx-chat-filter {
+    background: var(--tg-search) !important;
+    border: 1px solid transparent !important;
+    border-radius: 22px !important;
+    color: var(--text-primary) !important;
+    font-size: 14px !important;
+    box-shadow: none !important;
+    transition: box-shadow 0.15s ease !important;
+}
+.sidebar .search-input:focus,
+.sidebar .osx-chat-filter:focus { border-color: transparent !important; box-shadow: 0 0 0 2px var(--tg-accent2) !important; }
+.sidebar .search-input::placeholder,
+.sidebar .osx-chat-filter::placeholder { color: var(--tg-sub) !important; }
+
+.osx-icon-btn { background: transparent !important; border: none !important; color: var(--tg-sub) !important; border-radius: 50% !important; transition: background 0.15s ease, color 0.15s ease !important; }
+.osx-icon-btn:hover { background: var(--tg-hover) !important; color: var(--text-primary) !important; }
+
+/* --- Tab strip + folder tabs as Telegram pills --- */
+.tabs#mainTabs { background: var(--tg-side) !important; border-bottom: none !important; box-shadow: none !important; gap: 6px; padding: 2px 10px 8px !important; }
+.tabs#mainTabs .tab-btn {
+    background: transparent !important; color: var(--tg-sub) !important; border: none !important;
+    border-radius: 18px !important; font-weight: 600 !important; box-shadow: none !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+.tabs#mainTabs .tab-btn:hover { background: var(--tg-hover) !important; color: var(--text-primary) !important; }
+.tabs#mainTabs .tab-btn.active { background: var(--tg-accent2) !important; color: #ffffff !important; }
+
+#folderTabs .folder-tab {
+    background: var(--tg-search) !important; color: var(--tg-sub) !important; border: none !important;
+    border-radius: 16px !important; padding: 6px 14px !important; font-size: 13px !important;
+    font-weight: 600 !important; transition: background 0.15s ease, color 0.15s ease !important;
+}
+#folderTabs .folder-tab:hover { color: var(--text-primary) !important; }
+#folderTabs .folder-tab.active { background: var(--tg-accent2) !important; color: #ffffff !important; }
+
+/* --- Chat list rows --- */
+.sidebar .chat-item,
+.sidebar .friend-item,
+.user-item {
+    border-radius: 10px !important; margin: 1px 6px !important; padding: 8px 10px !important;
+    min-height: 62px; transition: background 0.15s ease !important;
+}
+.sidebar .chat-item:hover,
+.sidebar .friend-item:hover,
+.user-item:hover { background: var(--tg-hover) !important; }
+
+/* Selected chat: full-row highlight, no accent bar */
+.chat-item.active,
+.chat-item.selected,
+.chat-item[aria-selected="true"] { background: var(--tg-active) !important; box-shadow: none !important; }
+.chat-item.active::before,
+.chat-item.selected::before { content: none !important; }
+.chat-item.active *,
+.chat-item.selected * { color: #ffffff !important; }
+
+/* 54px round avatars (beats inline 42px styles) */
+.sidebar .chat-avatar {
+    width: 54px !important; height: 54px !important; min-width: 54px !important;
+    border-radius: 50% !important; object-fit: cover !important; font-size: 24px !important;
+    box-shadow: none !important; transform: none !important; transition: none !important;
+}
+
+.chat-name { color: var(--text-primary) !important; font-size: 15px !important; font-weight: 600 !important; }
+.chat-last-message { color: var(--tg-sub) !important; font-size: 13px !important; }
+.chat-time,
+.chat-status-text { color: var(--tg-sub) !important; font-size: 12px !important; }
+
+/* Blue unread pill */
+.chat-unread-badge {
+    background: var(--tg-accent2) !important; color: #ffffff !important; border-radius: 999px !important;
+    min-width: 20px; height: 20px; padding: 0 6px !important; font-size: 11.5px !important;
+    font-weight: 700 !important; display: inline-flex !important; align-items: center;
+    justify-content: center; box-shadow: none !important;
+}
+
+/* Saved-chat / system-chat rows keep the Telegram row look */
+#savedChatItem,
+#osxSystemChatTop { border-radius: 10px !important; }
+
+/* ============================================================
+   3. EMPTY STATE — #emptyChatPlaceholder (Telegram welcome)
+   ============================================================ */
+.right-panel { background: var(--tg-main) !important; }
+
+#rightPanel #emptyChatPlaceholder {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--tg-main);
+    background-image: var(--tg-pattern);
+    background-size: 22px 22px;
+    padding: 24px;
+}
+
+#emptyChatPlaceholder .tg-empty-inner { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 340px; }
+
+/* Big soft-gradient circle badge with the OSANTIX monogram */
+#emptyChatPlaceholder .tg-empty-badge {
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.22), transparent 52%),
+        linear-gradient(145deg, #5288c1 0%, #2b5278 58%, #1d3a55 100%);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.94);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-indent: 2.5px;
+    user-select: none;
+}
+
+#emptyChatPlaceholder .tg-empty-text { margin-top: 26px; font-size: 15px; font-weight: 500; color: #aab6c2; }
+#emptyChatPlaceholder .tg-empty-sub { margin-top: 7px; font-size: 13px; color: var(--tg-sub); }
+
+/* ============================================================
+   4. CHAT AREA — header, messages, bubbles, separators, composer
+   ============================================================ */
+.chat-area { background: var(--tg-main) !important; }
+
+/* --- Header on #17212b, transparent divider --- */
+.chat-header { background: var(--tg-side) !important; border-bottom: 1px solid transparent !important; box-shadow: none !important; }
+.chat-header-avatar img { border-radius: 50% !important; }
+.chat-header-name { color: var(--text-primary) !important; font-size: 15px !important; font-weight: 600 !important; }
+.chat-header-status-text { color: var(--tg-sub) !important; font-size: 13px !important; }
+.osx-typing-anim { color: var(--tg-accent2) !important; }
+
+.header-call-btn,
+.close-chat-btn { border-radius: 50% !important; color: var(--tg-sub) !important; transition: background 0.15s ease, color 0.15s ease !important; }
+.header-call-btn:hover,
+.close-chat-btn:hover { background: var(--tg-hover) !important; color: var(--text-primary) !important; }
+
+/* --- Message feed background: #0e1621 + subtle pattern --- */
+.messages-container {
+    background-color: var(--tg-main) !important;
+    background-image: var(--tg-pattern) !important;
+    background-size: 22px 22px !important;
+}
+
+/* --- Bubbles: 12px radius, 4px tail corner --- */
+.messages-container .message {
+    border-radius: 12px !important; padding: 8px 12px 6px !important; font-size: 14.5px !important;
+    line-height: 1.4 !important; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18) !important; max-width: 72% !important;
+}
+.messages-container .message:not(.own) { background: var(--tg-in) !important; color: #e9eff5 !important; border-bottom-left-radius: 4px !important; }
+.messages-container .message.own,
+.messages-container .message.sent,
+.messages-container .message[data-own="1"] { background: var(--tg-out) !important; color: #ffffff !important; border-bottom-right-radius: 4px !important; }
+.messages-container .message.own * { color: #ffffff !important; }
+.messages-container .message.own .message-meta,
+.messages-container .message.own .message-meta * { color: rgba(255, 255, 255, 0.58) !important; }
+.messages-container .message .message-meta { color: var(--tg-sub) !important; opacity: 1 !important; }
+.messages-container .message .message-info { color: var(--tg-link) !important; font-size: 12.5px !important; }
+.messages-container .message.own .message-info { color: rgba(255, 255, 255, 0.9) !important; }
+.messages-container .message a { color: var(--tg-link) !important; }
+.messages-container .message .message-media { border-radius: 10px !important; }
+
+.msg-reply-quote { background: rgba(255, 255, 255, 0.07) !important; border-left: 3px solid var(--tg-accent2) !important; border-radius: 6px !important; }
+.messages-container .message.own .msg-reply-quote { background: rgba(255, 255, 255, 0.14) !important; border-left-color: rgba(255, 255, 255, 0.65) !important; }
+.msg-reply-quote .rq-name { color: var(--tg-link) !important; }
+.messages-container .message.own .msg-reply-quote .rq-name { color: #ffffff !important; }
+
+/* --- Reaction chips --- */
+.reaction-chip {
+    background: rgba(255, 255, 255, 0.08) !important; border: 1px solid transparent !important;
+    color: #dfe7ee !important; border-radius: 999px !important; font-size: 12.5px !important;
+    padding: 2px 9px !important; transition: background 0.15s ease, transform 0.1s ease !important;
+}
+.reaction-chip:hover { transform: translateY(-1px) !important; }
+.reaction-chip.mine { background: var(--tg-accent2) !important; border-color: transparent !important; color: #ffffff !important; }
+
+/* --- Date separator: floating pill --- */
+.date-sep {
+    background: rgba(0, 0, 0, 0.28) !important; color: #ffffff !important; border: none !important;
+    border-radius: 999px !important; padding: 4px 14px !important; font-size: 12.5px !important;
+    font-weight: 500 !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3) !important;
+    align-self: center !important; width: fit-content !important;
+}
+html[data-theme="light"] .date-sep { background: rgba(0, 0, 0, 0.14) !important; color: #2c3a47 !important; }
+
+/* --- Composer --- */
+.input-area { background: var(--tg-side) !important; border-top: 1px solid transparent !important; box-shadow: none !important; padding: 8px 12px 10px !important; }
+.input-area .input-row { background: var(--tg-search) !important; border-radius: 22px !important; padding: 4px 6px !important; gap: 2px !important; }
+.input-area .text-input {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    color: var(--text-primary) !important; font-size: 14.5px !important; caret-color: var(--tg-accent2);
+}
+.input-area .text-input::placeholder { color: var(--tg-sub) !important; }
+
+/* Round attach / mic / emoji buttons */
+.input-area .input-row .icon-btn {
+    background: transparent !important; border: none !important; color: var(--tg-sub) !important;
+    border-radius: 50% !important; width: 40px; height: 40px; flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+.input-area .input-row .icon-btn:hover { background: var(--tg-hover) !important; color: var(--text-primary) !important; }
+.input-area .input-row .icon-btn.emoji-btn { font-size: 19px; }
+
+/* Blue round send button with paper-plane */
+.input-area #sendBtn {
+    background: var(--tg-accent2) !important; color: #ffffff !important; border: none !important;
+    border-radius: 50% !important; width: 42px !important; height: 42px !important; font-size: 16px !important;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.3) !important; transition: filter 0.15s ease, transform 0.1s ease !important;
+}
+.input-area #sendBtn:hover { filter: brightness(1.1); transform: none !important; }
+
+/* Recording controls keep their colors, just rounder and calmer */
+.input-area #btnRecord,
+.input-area #btnCancel,
+.input-area #btnSend { border-radius: 50% !important; box-shadow: none !important; transition: filter 0.15s ease !important; }
+.input-area #btnRecord:hover,
+.input-area #btnCancel:hover,
+.input-area #btnSend:hover { filter: brightness(1.08); }
+
+/* File preview + reply banner */
+.input-area .file-preview { background: var(--tg-search) !important; border: none !important; border-radius: 10px !important; color: var(--text-secondary) !important; }
+.input-area .file-preview .file-name { color: var(--text-primary) !important; }
+.input-area .file-preview .file-remove { color: var(--tg-hangup) !important; }
+
+#replyBanner { background: var(--tg-search) !important; border: none !important; border-left: 3px solid var(--tg-accent2) !important; border-radius: 10px !important; padding: 7px 10px !important; }
+#replyBanner .rb-text { color: var(--text-secondary) !important; font-size: 12.5px !important; }
+#replyBanner .rb-close { color: var(--tg-sub) !important; cursor: pointer; }
+#replyBanner .rb-close:hover { color: var(--tg-hangup) !important; }
+
+/* Scroll-to-bottom floating button */
+.osx-scroll-btn { background: var(--tg-accent2) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important; }
+
+/* ============================================================
+   5. MODALS / SETTINGS / PROFILE — Telegram settings look
+   ============================================================ */
+.modal { background: rgba(5, 10, 16, 0.72) !important; backdrop-filter: blur(6px) !important; }
+.modal-content {
+    background: var(--tg-side) !important; border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 14px !important; box-shadow: 0 16px 60px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme="light"] .modal-content { border: 1px solid var(--border-color) !important; box-shadow: 0 16px 60px rgba(16, 35, 60, 0.22) !important; }
+.modal-content h2 { color: var(--text-primary) !important; font-size: 18px !important; }
+
+.form-group input,
+.form-group textarea {
+    background: var(--tg-search) !important; border: 1px solid transparent !important; border-radius: 10px !important;
+    color: var(--text-primary) !important; transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+.form-group input:focus,
+.form-group textarea:focus { border-color: var(--tg-accent2) !important; box-shadow: 0 0 0 2px rgba(51, 144, 236, 0.25) !important; }
+.form-group label { color: var(--text-secondary) !important; }
+
+.small-btn {
+    background: var(--tg-search) !important; border: none !important; border-radius: 10px !important;
+    color: var(--text-primary) !important; font-weight: 600 !important; transition: background 0.15s ease, filter 0.15s ease !important;
+}
+.small-btn:hover { background: var(--tg-hover) !important; transform: none !important; filter: none !important; }
+
+/* Keep primary/colored actions colored (inline styles are beaten above) */
+.modal .small-btn[style*="--accent"],
+#saveProfileModalBtn,
+#createGroupConfirmBtn,
+#acceptCallBtn { background: var(--tg-accent2) !important; color: #ffffff !important; }
+.small-btn.danger,
+#rejectCallBtn { background: var(--tg-hangup) !important; color: #ffffff !important; }
+.theme-opt.osx-on { background: var(--tg-accent2) !important; color: #ffffff !important; border-color: var(--tg-accent2) !important; }
+.auth-btn { background: var(--tg-accent2) !important; color: #ffffff !important; }
+
+/* Toggles / checkboxes follow the accent */
+.osx-switch input:checked + span,
+.osx-live-switch input:checked + span,
+.tg-switch.on { background: var(--tg-accent2) !important; border-color: var(--tg-accent2) !important; }
+
+/* Round close "x" */
+.modal .osx-x {
+    background: var(--tg-search) !important; border: none !important; color: var(--text-secondary) !important;
+    border-radius: 50% !important; width: 32px; height: 32px; transition: background 0.15s ease, color 0.15s ease !important;
+}
+.modal .osx-x:hover { background: var(--tg-hover) !important; color: var(--text-primary) !important; }
+
+/* Profile header (drawer-style head) */
+.sidebar .profile-header { background: linear-gradient(165deg, #2b5278 0%, #1b3a57 46%, var(--tg-side) 100%) !important; }
+html[data-theme="light"] .sidebar .profile-header { background: linear-gradient(165deg, #3390ec 0%, #2b7fd6 46%, var(--tg-side) 100%) !important; }
+.sidebar .profile-header .avatar { border-radius: 50% !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important; }
+.sidebar .display-name { color: #ffffff !important; font-size: 16px !important; font-weight: 600 !important; }
+.sidebar .username,
+.sidebar .bio { color: rgba(255, 255, 255, 0.72) !important; }
+.sidebar .custom-prefix { background: rgba(255, 255, 255, 0.16) !important; color: #ffffff !important; border-radius: 12px !important; }
+
+.edit-profile-btn,
+.logout-btn { background: rgba(255, 255, 255, 0.12) !important; border: none !important; color: #ffffff !important; border-radius: 18px !important; transition: background 0.15s ease !important; }
+.edit-profile-btn:hover,
+.logout-btn:hover { background: var(--tg-accent2) !important; transform: none !important; }
+
+/* App lock + context menus + popovers */
+.app-lock-overlay { background: var(--tg-main) !important; }
+.app-lock-box { background: var(--tg-side) !important; border: 1px solid rgba(255, 255, 255, 0.06) !important; }
+.osx-ctx-menu,
+#tgKebabMenu,
+.emoji-pop,
+.post-options-menu { background: var(--tg-side) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; }
+.osx-ctx-menu button:hover,
+#tgKebabMenu button:hover,
+.emoji-pop span:hover,
+.post-options-menu button:hover { background: var(--tg-hover) !important; }
+
+#notifBtn { background: var(--tg-accent2) !important; color: #ffffff !important; border-radius: 999px !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important; }
+
+/* ============================================================
+   6. CALL OVERLAY — dark stage, round controls, BETA badge
+   ============================================================ */
+#callContainer { background: linear-gradient(180deg, #17212b 0%, #0e1621 100%) !important; }
+#callContainer.osx-mini { background: var(--tg-side) !important; }
+#callStatus { color: rgba(255, 255, 255, 0.92) !important; font-weight: 500; letter-spacing: 0.3px; }
+#callQuality { background: rgba(0, 0, 0, 0.4) !important; color: #ffffff !important; border-radius: 999px !important; padding: 3px 10px !important; }
+#callAvatarOverlay img { border-radius: 50% !important; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55) !important; }
+#callAvatarOverlay #callAvatarName { color: rgba(255, 255, 255, 0.95) !important; }
+
+.call-controls button {
+    width: 60px !important; height: 60px !important; border-radius: 50% !important;
+    background: var(--tg-ctl) !important; color: #ffffff !important; font-size: 22px !important;
+    border: none !important; position: relative; transition: background 0.15s ease, transform 0.15s ease !important;
+}
+.call-controls button:hover { background: rgba(255, 255, 255, 0.2) !important; }
+.call-controls button.hangup { background: var(--tg-hangup) !important; }
+.call-controls button.hangup:hover { background: #f0544a !important; }
+.call-controls button.active-off { background: #ffffff !important; color: #111111 !important; }
+.call-controls button.active-on { background: var(--tg-accent2) !important; color: #ffffff !important; }
+
+/* Screenshare button gets a small "BETA" pill top-right */
+.call-controls button#shareScreenBtn { overflow: visible !important; }
+.call-controls button#shareScreenBtn::after {
+    content: "BETA";
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    background: var(--tg-accent2);
+    color: #ffffff;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+}
+
+.osx-call-xbtn { background: var(--tg-ctl) !important; color: #ffffff !important; border-radius: 50% !important; }
+
+/* ============================================================
+   7. MOBILE (max-width: 768px) — full-screen chat, safe areas
+   ============================================================ */
+@media (max-width: 768px) {
+  /* освободить место под имя: скрыть дублирующие кнопки шапки */
+  .chat-header #osxFindBtn, .chat-header #osxMoreBtn { display: none !important; }
+  .chat-header-info { flex: 1 1 auto !important; min-width: 60px !important; }
+
+    /* Full-screen chat view: right panel slides over sidebar (keeps .chat-open) */
+    .right-panel { z-index: 5 !important; transform: translate3d(100%, 0, 0) !important; transition: transform 0.22s ease !important; }
+    .messenger-ui.chat-open .right-panel { transform: translate3d(0, 0, 0) !important; }
+    .sidebar { z-index: 1 !important; transform: none !important; }
+
+    /* Kill extra banner spacing */
+    .banner-area { display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important; }
+
+    /* Larger touch targets */
+    .header-call-btn,
+    .close-chat-btn,
+    .icon-btn,
+    .osx-icon-btn,
+    .tab-btn,
+    #tgBurger { width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; }
+
+    .chat-item,
+    .friend-item { min-height: 64px !important; }
+
+    /* Composer pinned to the bottom with safe-area insets */
+    .input-area {
+        position: relative !important; flex: 0 0 auto !important; bottom: 0; width: 100% !important;
+        padding: 8px 8px calc(10px + env(safe-area-inset-bottom)) !important;
+    }
+    .input-area .text-input { min-height: 44px !important; border-radius: 20px !important; }
+    .input-area #sendBtn { width: 44px !important; height: 44px !important; }
+    .messages-container { padding: 10px 8px 14px !important; }
+    .messages-container .message { max-width: 92% !important; }
+
+    /* Empty state scales down a bit */
+    #emptyChatPlaceholder .tg-empty-badge { width: 132px; height: 132px; font-size: 18px; }
+    #emptyChatPlaceholder .tg-empty-text { font-size: 14px; }
+
+    /* Chat header keeps safe-area breathing room */
+    .chat-header { padding-top: calc(6px + env(safe-area-inset-top)) !important; }
+}
+
+/* ============================================================
+   8. MISC — scrollbars, selection, focus, transitions, motion
+   ============================================================ */
+* { scrollbar-width: thin; scrollbar-color: #2c3743 transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent !important; }
+::-webkit-scrollbar-thumb { background: #2c3743 !important; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4855 !important; }
+html[data-theme="light"] * { scrollbar-color: #c3ccd6 transparent; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #c3ccd6 !important; }
+
+::selection { background: rgba(82, 136, 193, 0.45); color: #ffffff; }
+html[data-theme="light"] ::selection { background: rgba(51, 144, 236, 0.28); color: #000000; }
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+.chat-item:focus-visible,
+.folder-tab:focus-visible { outline: 2px solid rgba(82, 136, 193, 0.9); outline-offset: 1px; }
+input:focus,
+textarea:focus { outline: none !important; }
+
+/* Uniform snappy Telegram timing */
+.sidebar .chat-item,
+.sidebar .friend-item,
+.user-item,
+.icon-btn,
+.small-btn,
+.tab-btn,
+.folder-tab,
+.header-call-btn,
+.close-chat-btn,
+.osx-icon-btn,
+#tgBurger,
+.reaction-chip {
+    transition: background 0.15s ease, color 0.15s ease,
+        border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .message,
+    .messages-container .message { animation: none !important; }
+}

@@ -1,0 +1,210 @@
+/* OSANTIX · Список чатов, рендер, поиск пользователей, профиль в сайдбаре
+   Модуль выделен из основного скрипта без изменения логики. */
+function loadChats() {
+    if (!currentUser) return;
+    if (chatsUnsubscribe) chatsUnsubscribe();
+
+    chatsList.__osxSig = null;
+    chatsList.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:16px; font-size:13px;">Загрузка...</div>';
+    const chatsRef = db.collection('chats').where('participants', 'array-contains', currentUser.uid);
+    chatsUnsubscribe = chatsRef.onSnapshot(async snap => {
+        const rows = snap.docs.map(doc => {
+            const data = doc.data();
+            const pid = data.participants.find(p => p !== currentUser.uid);
+            if (!pid) return null;
+            return { pid: pid, lastMessage: data.lastMessage || 'Новое сообщение', updatedAt: data.updatedAt?.toDate() || new Date(0), enc: true };
+        }).filter(Boolean);
+        
+        const chats = await Promise.all(rows.map(async row => {
+            window.__uDocCache = window.__uDocCache || {};
+            let uData; { const __c = window.__uDocCache[row.pid]; if (__c && (Date.now() - __c.t) < 45000) { uData = __c.data; } else { try { uData = (await db.collection('users').doc(row.pid).get()).data() || {}; } catch (e) { uData = (__c && __c.data) || {}; } window.__uDocCache[row.pid] = { data: uData, t: Date.now() }; } }
+            try{
+                if(uData && uData.online===true && !isUserOnline(uData) && !window.__osxHealed){
+                    window.__osxHealed={};
+                }
+                if(uData && uData.online===true && !isUserOnline(uData) && window.__osxHealed && !window.__osxHealed[row.pid]){
+                    window.__osxHealed[row.pid]=1;
+                    db.collection('users').doc(row.pid).update({ online:false }).catch(function(){});
+                }
+            }catch(e){}
+            return {
+                pid: row.pid,
+                name: uData.displayName || uData.username || 'Пользователь',
+                avatar: uData.photoURL || 'https://placehold.co/42x42/404249/white?text=U',
+                lastMessage: await window.__osxDecodePreview(await getConversationKey(row.pid), row.lastMessage),
+                updatedAt: row.updatedAt,
+                device: uData.device || null,
+                showDevice: uData.showDevice !== false,
+                online: isUserOnline(uData),
+                lastSeen: uData.lastSeen?.toDate?.() || null
+            };
+        }));
+        window.__chatsCache = chats;
+        if (currentChatWith && window.__markChatSeen) window.__markChatSeen(currentChatWith);
+        renderChatList();
+    });
+}
+
+function renderChatList() {
+    if (!currentUser) return;
+    const chats = (window.__chatsCache || []).slice();
+    const __pins = (function(){ try { return JSON.parse(localStorage.getItem('osantix_pinned_' + currentUser.uid) || '[]'); } catch(e){ return []; } })();
+    const __isP = function(id){ return __pins.indexOf(id) >= 0; };
+    chats.sort((a, b) => (__isP(b.pid) - __isP(a.pid)) || (b.updatedAt - a.updatedAt));
+    const __arch = (function(){ try { return JSON.parse(localStorage.getItem('osantix_archived_' + currentUser.uid) || '[]'); } catch(e){ return []; } })();
+    const __isA = function(id){ return __arch.indexOf(id) >= 0; };
+    const __showArch = !!window.__showArchived;
+    const __q = (window.__chatFilter || '').trim().toLowerCase();
+    let __vis = chats.filter(function(c){ return __showArch ? __isA(c.pid) : !__isA(c.pid); });
+    if (__q) __vis = __vis.filter(function(c){ return (c.name || '').toLowerCase().includes(__q) || (c.lastMessage || '').toLowerCase().includes(__q); });
+    if (window.__activeFolder) { const __fm = (window.__folderMembers ? window.__folderMembers(window.__activeFolder) : []); __vis = __vis.filter(function(c){ return __fm.indexOf(c.pid) >= 0; }); }
+    if (window.__renderFolderTabs) window.__renderFolderTabs();
+    if (window.__renderArchiveToggle) window.__renderArchiveToggle(__arch.length, __showArch);
+
+    if (__vis.length === 0) {
+        chatsList.__osxSig = null;
+        chatsList.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:16px; font-size:13px;">' + (__q ? 'Ничего не найдено' : (__showArch ? 'В архиве пусто' : 'Здесь пока нет чатов')) + '</div>';
+        return;
+    }
+
+    const __chatHtml = __vis.map(chat => `
+            <div class="chat-item" data-chat-id="${chat.pid}" data-name="${escapeAttr(chat.name)}">
+                <div class="chat-ava-wrap">${osxDevBadge(chat)}<img class="chat-avatar" src="${chat.avatar}" loading="lazy"></div>
+                <div class="chat-info">
+                    <div class="chat-name">
+                        <span class="cn-ellip">${escapeHtml(chat.name)}</span>
+                        <span class="chat-time">${formatTime(chat.updatedAt)}</span>
+                        ${window.__unreadBadge(chat)}
+                        ${window.__pinBtnHtml(chat.pid, __isP(chat.pid))}
+                        ${window.__archBtnHtml(chat.pid, __isA(chat.pid))}
+                        ${window.__foldBtnHtml(chat.pid)}
+                        ${window.__muteIndicator(chat.pid)}
+                        ${window.__muteBtnHtml(chat.pid, window.__isMuted(chat.pid))}
+                    </div>
+                    <div class="chat-last-message">${escapeHtml(chat.lastMessage.substring(0, 50))}</div>
+                    <div class="chat-status-text">${chat.online ? 'В сети' : osxLastSeenText(chat.lastSeen)}</div>
+                </div>
+            </div>
+        `).join('');
+    if (chatsList.__osxSig !== __chatHtml) { chatsList.__osxSig = __chatHtml; chatsList.innerHTML = __chatHtml; }
+    if (currentChatWith) { const __act = chatsList.querySelector('.chat-item[data-chat-id="' + currentChatWith + '"]'); if (__act) __act.classList.add('active'); }
+    __bindChatListDelegation();
+}
+
+function __bindChatListDelegation() {
+    if (!chatsList || chatsList.dataset.clickBound) return;
+    chatsList.dataset.clickBound = '1';
+    chatsList.addEventListener('click', (e) => {
+        const pin = e.target.closest('.chat-pin-btn:not(.chat-arch-btn)');
+        if (pin) {
+            e.stopPropagation();
+            const id = pin.dataset.pin;
+            let arr; try { arr = JSON.parse(localStorage.getItem('osantix_pinned_' + currentUser.uid) || '[]'); } catch(er){ arr = []; }
+            const i = arr.indexOf(id);
+            if (i >= 0) arr.splice(i, 1); else arr.unshift(id);
+            try { localStorage.setItem('osantix_pinned_' + currentUser.uid, JSON.stringify(arr)); } catch(er){}
+            renderChatList();
+            return;
+        }
+        const arch = e.target.closest('.chat-arch-btn');
+        if (arch) {
+            e.stopPropagation();
+            const id = arch.dataset.arch;
+            let arr; try { arr = JSON.parse(localStorage.getItem('osantix_archived_' + currentUser.uid) || '[]'); } catch(er){ arr = []; }
+            const i = arr.indexOf(id);
+            if (i >= 0) arr.splice(i, 1); else arr.push(id);
+            try { localStorage.setItem('osantix_archived_' + currentUser.uid, JSON.stringify(arr)); } catch(er){}
+            renderChatList();
+            return;
+        }
+        const mute = e.target.closest('.chat-mute-btn');
+        if (mute) {
+            e.stopPropagation();
+            const id = mute.dataset.mute;
+            let arr; try { arr = JSON.parse(localStorage.getItem('osantix_muted_' + currentUser.uid) || '[]'); } catch(er){ arr = []; }
+            const i = arr.indexOf(id);
+            if (i >= 0) arr.splice(i, 1); else arr.push(id);
+            try { localStorage.setItem('osantix_muted_' + currentUser.uid, JSON.stringify(arr)); } catch(er){}
+            renderChatList();
+            return;
+        }
+        const fold = e.target.closest('.chat-fold-btn');
+        if (fold) { e.stopPropagation(); if (window.__openFolderPicker) window.__openFolderPicker(fold.dataset.fold); return; }
+        const item = e.target.closest('.chat-item[data-chat-id]');
+        if (item) {
+            const pid = item.dataset.chatId;
+            const nameEl = item.querySelector('.chat-name');
+            const name = item.dataset.name || (nameEl ? nameEl.textContent.replace(/\d{1,2}:\d{2}/g, '').trim() : '');
+            const avEl = item.querySelector('.chat-avatar');
+            window.openChat(pid, name, avEl ? avEl.src : '');
+        }
+    });
+}
+window.renderChatList = renderChatList;
+window.loadChats = loadChats;
+
+async function searchUsers(q) {
+    if (!q.trim() || !currentUser) { searchResults.innerHTML = ''; return; }
+    const __now = Date.now();
+    if (!window.__usersCache || (__now - (window.__usersCacheAt || 0)) > 15000) {
+        window.__usersCache = await db.collection('users').limit(200).get();
+        window.__usersCacheAt = __now;
+    }
+    const snap = window.__usersCache;
+    const res = [];
+    snap.forEach(d => {
+        if (d.id === currentUser.uid) return;
+        const data = d.data();
+        const un = (data.username || '').toLowerCase(),
+            dn = (data.displayName || '').toLowerCase();
+        if (un.includes(q.toLowerCase()) || dn.includes(q.toLowerCase())) {
+            res.push({ id: d.id, ...data });
+        }
+    });
+    if (res.length === 0) { searchResults.innerHTML = '<div style="color:var(--text-muted); padding:8px; font-size:12px;">Не найдено</div>'; return; }
+    searchResults.innerHTML = res.map(u => `
+        <div class="user-item" data-id="${u.id}">
+            <img src="${u.photoURL || 'https://placehold.co/32x32/404249/white?text=U'}">
+            <div class="user-info">
+                <strong>${escapeHtml(u.displayName || u.username)}</strong>
+                <div style="font-size:10px;color:var(--text-muted);">@${escapeHtml(u.username)}</div>
+            </div>
+            <button class="small-btn" style="padding:2px 10px;font-size:10px;" onclick="window.showUserProfile('${u.id}')">Профиль</button>
+        </div>
+    `).join('');
+}
+let __searchDebounce = null;
+searchInput.addEventListener('input', e => {
+    const v = e.target.value;
+    if (__searchDebounce) clearTimeout(__searchDebounce);
+    __searchDebounce = setTimeout(() => searchUsers(v), 250);
+});
+
+
+async function loadProfileUI(uid) {
+    const doc = await db.collection('users').doc(uid).get();
+    const data = doc.data();
+    if (data) {
+        currentUserData = data;
+        try { if (data && data.username) { localStorage.setItem('osantix_last_username', data.username); var __lg = document.getElementById('loadingGreet'); if (__lg) __lg.textContent = '👋 Привет, @' + data.username + '!'; } } catch (e) {}
+        document.getElementById('displayNameText').innerText = data.displayName || 'User';
+        document.getElementById('usernameText').innerText = '@' + (data.username || 'user');
+        document.getElementById('bioText').innerText = data.bio || '';
+        document.getElementById('avatarImg').src = data.photoURL || 'https://placehold.co/80x80/5865f2/white?text=U';
+        document.getElementById('bannerArea').style.backgroundImage = 'url(' + (data.bannerURL || 'https://placehold.co/400x100/2b2d31/2b2d31') + ')';
+        document.getElementById('profileCustomPrefix').innerText = data.customPrefix || '';
+        document.getElementById('profileCustomPrefix').style.display = data.customPrefix ? 'inline-block' : 'none';
+        document.getElementById('modalDisplayName').value = data.displayName || '';
+        document.getElementById('modalUsername').value = data.username || '';
+        document.getElementById('modalCustomPrefix').value = data.customPrefix || '';
+        document.getElementById('modalBio').value = data.bio || '';
+        document.getElementById('profileStatusCircle').className = 'status-circle ' + (isUserOnline(data) ? 'online' : 'offline');
+        
+        document.title = `OSANTIX - ${data.displayName || 'User'}`;
+        
+        if (data.photoURL && data.photoURL.startsWith('data:image')) {
+            updateFavicon(data.photoURL);
+        }
+    }
+    hideLoadingScreen();
+}

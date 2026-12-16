@@ -1,0 +1,154 @@
+/* OSANTIX · Полировка и анимации (v0.2.7–v0.2.13)
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ===== OSANTIX v0.2.8 — плавные анимации и полировка ===== */
+@keyframes osxFadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes osxPop{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+@keyframes osxShimmer{to{background-position:200% center;}}
+
+/* Появление модалок */
+.modal.active .modal-content,.modal.show .modal-content,.osx-modal.active .osx-card{animation:osxPop .26s cubic-bezier(.34,1.3,.5,1);}
+
+/* Лента */
+.osx-feed-empty{text-align:center;padding:48px 20px;animation:osxFadeUp .4s ease both;}
+
+/* Плавные переходы на кнопках и элементах */
+.small-btn,.osx-btn,.btn-secondary,.btn-primary,.post-action-btn,.tab-btn,.header-call-btn,.osx-icon-btn,.osx-tabbtn{transition:transform .14s ease,background .2s ease,color .2s ease,box-shadow .2s ease,border-color .2s ease,opacity .2s ease;}
+.small-btn:hover,.osx-btn:hover,.btn-secondary:hover,.btn-primary:hover,.osx-icon-btn:hover{transform:translateY(-1px);}
+.small-btn:active,.osx-btn:active,.btn-secondary:active,.btn-primary:active{transform:translateY(0) scale(.97);}
+.post-action-btn:active{transform:scale(.88);}
+.chat-item{transition:background .18s ease,transform .12s ease;}
+.chat-item:hover{transform:translateX(2px);}
+.osx-toprow,.osx-quest,.osx-ach{transition:background .18s ease,transform .12s ease;}
+.osx-toprow:hover{transform:translateX(2px);}
+.osx-tabbtn:active{transform:scale(.96);}
+
+/* Переливающиеся ники */
+.post-author,.osx-nm,#usernameText,.osx-shine-name{background:linear-gradient(100deg,var(--text-primary) 0%,var(--accent) 28%,#6ab7ff 50%,var(--accent) 72%,var(--text-primary) 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:osxShimmer 5.5s linear infinite;}
+
+/* Компактные награды */
+.osx-badge-grid{display:flex;flex-wrap:wrap;gap:3px;}
+.osx-chip.sm{font-size:13px;padding:2px 7px;margin:0;border-radius:8px;line-height:1.4;}
+
+/* Кнопка "Назад к чатам" */
+/* .osx-back-btn удалён в v0.2.9 — заменён иконкой в строке поиска */
+
+/* Секция «Данные» — обновлённый вид */
+#osxSettingsSection2{background:var(--bg-secondary,#2b2d31);border:1px solid var(--border,#26282c)!important;border-radius:14px;padding:16px!important;margin-top:12px!important;animation:osxFadeUp .3s ease both;}
+#osxSettingsSection2 h4{margin-top:0;}
+#osxSettingsSection2 .btn-secondary{transition:transform .14s ease,background .2s ease;}
+
+/* ===== v0.2.9 — компактность, иконки и плавность ===== */
+/* Иконка «назад» и кнопки в строке поиска людей — одной высоты с полем ввода */
+.osx-back-icon{flex:0 0 auto;}
+.search-section .osx-icon-btn{width:42px;height:42px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:var(--bg-secondary,#2b2d31);border:1px solid var(--border,#26282c);color:var(--text-primary);cursor:pointer;font-size:15px;transition:transform .14s ease,background .2s ease,border-color .2s ease;}
+.search-section .osx-icon-btn:hover{background:var(--bg-hover,#34373c);border-color:var(--accent);transform:translateY(-1px);}
+.search-section .osx-icon-btn:active{transform:scale(.93);}
+
+/* Компактный выбор темы: подпись сверху, варианты в одну сетку-строку */
+#settingsModal #themeOptions{display:grid!important;flex-direction:row!important;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;}
+#settingsModal .theme-opt{width:auto!important;text-align:center!important;justify-content:center!important;padding:10px 8px!important;font-size:12.5px!important;}
+@media(min-width:480px){#settingsModal #themeOptions{grid-template-columns:repeat(4,1fr);}}
+
+/* Иконка-тоггл (невидимка / компактный режим) */
+.osx-itoggle{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:34px;padding:0 14px;font-size:17px;line-height:1;border-radius:999px;border:1px solid var(--border,#26282c);background:var(--bg-tertiary,#1e1f22)!important;color:var(--text-primary)!important;cursor:pointer;transition:transform .16s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;}
+.osx-itoggle:hover{transform:translateY(-1px);border-color:var(--accent);}
+.osx-itoggle:active{transform:scale(.92);}
+.osx-itoggle.osx-on{background:var(--accent)!important;border-color:var(--accent);box-shadow:0 4px 14px rgba(88,101,242,.4);}
+
+/* Строка-настройка: текст слева, тоггл справа */
+#settingsModal .osx-row-group{display:flex!important;align-items:center;justify-content:space-between;gap:14px;}
+#settingsModal .osx-row-group .osx-rg-text{min-width:0;}
+#settingsModal .osx-row-group .osx-rg-text > label{margin-bottom:4px!important;}
+.osx-rg-desc{font-size:12px;color:var(--text-muted,#888);line-height:1.35;}
+
+/* Кнопка сброса цвета → компактная иконка рядом со свотчами */
+.osx-reset-btn{width:34px;height:30px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:var(--bg-tertiary,#1e1f22);border:1px solid var(--border,#26282c);color:var(--text-secondary);cursor:pointer;font-size:13px;transition:transform .18s ease,color .2s ease,border-color .2s ease;}
+.osx-reset-btn:hover{color:var(--accent);border-color:var(--accent);transform:rotate(-40deg);}
+.osx-reset-btn:active{transform:scale(.9);}
+
+/* Компактные задания: одинаковая высота строк */
+#osxCasinoModal #osxCasBody #osxQuestsSec .osx-list{display:flex;flex-direction:column;gap:8px;}
+#osxCasinoModal #osxCasBody #osxQuestsSec .osx-quest{min-height:58px;padding:9px 12px;}
+#osxCasinoModal #osxCasBody #osxQuestsSec .osx-quest b{font-size:13.5px;}
+
+/* Компактные достижения: сетка, по несколько в ряд, равная высота */
+#osxCasinoModal #osxCasBody [data-tab="ach"] .osx-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+#osxCasinoModal #osxCasBody [data-tab="ach"] .osx-ach{height:100%;flex-direction:row;align-items:center;gap:9px;padding:9px 11px;}
+#osxCasinoModal #osxCasBody [data-tab="ach"] .osx-ach-ic{font-size:19px;}
+#osxCasinoModal #osxCasBody [data-tab="ach"] .osx-ach b{font-size:12.8px;}
+#osxCasinoModal #osxCasBody [data-tab="ach"] .osx-ach small{font-size:11px;line-height:1.3;}
+@media(max-width:560px){#osxCasinoModal #osxCasBody [data-tab="ach"] .osx-list{grid-template-columns:1fr;}}
+
+/* Плавное появление настроек без морганий + переходы */
+#settingsModal:not(.osx-built) .osx-set-body{opacity:0;}
+#settingsModal .osx-set-body{transition:opacity .22s ease;}
+#settingsModal .osx-set-panel{animation:osxFadeUp .26s ease both;}
+#settingsModal .form-group{transition:border-color .2s ease,transform .14s ease,box-shadow .2s ease;}
+#settingsModal .form-group:hover{border-color:var(--border-color,#3a3d44);}
+.osx-set-nav button{transition:background .18s ease,color .18s ease,transform .12s ease;}
+.osx-set-nav button:hover{transform:translateX(2px);}
+
+/* ===== v0.2.9.1 — профиль, друзья, модалки ===== */
+/* Карточка профиля */
+.osx-prof-online{font-size:12px;margin:3px 0 2px;color:var(--text-muted);}
+.osx-prof-online.on{color:var(--green);}
+.osx-friend-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(59,165,93,.15);color:var(--green);border:1px solid rgba(59,165,93,.35);padding:3px 12px;border-radius:999px;font-size:12px;font-weight:600;margin:6px 0 2px;}
+#viewProfileContent .small-btn{transition:transform .14s ease,filter .2s ease,background .2s ease;}
+#viewProfileContent .small-btn:hover{transform:translateY(-1px);filter:brightness(1.08);}
+#viewProfileContent .small-btn:active{transform:scale(.96);}
+.osx-danger-btn{background:transparent!important;color:var(--red,#ed4245)!important;border:1px solid rgba(237,66,69,.45)!important;}
+.osx-danger-btn:hover{background:var(--red,#ed4245)!important;color:#fff!important;border-color:var(--red,#ed4245)!important;}
+
+/* Список друзей */
+.friend-item{transition:background .18s ease,transform .12s ease;}
+.friend-item:active{transform:scale(.99);}
+.friend-item .icon-btn{transition:transform .14s ease,filter .2s ease;}
+.friend-item .icon-btn:hover{transform:translateY(-1px);filter:brightness(1.1);}
+
+/* Создание группы — выбор участников */
+.member-pick{transition:background .16s ease,border-color .16s ease;border:1px solid transparent;}
+.member-pick:has(input:checked){background:rgba(88,101,242,.14);border-color:var(--accent);}
+.member-pick span{font-size:14px;}
+#groupMemberSearch{width:100%;}
+
+/* Редактирование профиля — баннер/аватар в ряд */
+.osx-edit-media{display:flex;gap:12px;}
+.osx-edit-media > div{flex:1;min-width:0;}
+
+/* Каналы — аккуратнее создание */
+#osxChannelsModal .osx-input{border-radius:10px;}
+#osxChannelsModal .osx-btn{transition:transform .14s ease,filter .2s ease;}
+#osxChannelsModal .osx-btn:hover{transform:translateY(-1px);filter:brightness(1.08);}
+
+/* Статус-точка — мягкая пульсация «в сети» */
+.status-circle.online{animation:osxPulseDot 2.4s ease-in-out infinite;}
+@keyframes osxPulseDot{0%,100%{box-shadow:0 0 0 0 rgba(59,165,93,.5);}50%{box-shadow:0 0 0 5px rgba(59,165,93,0);}}
+
+/* v0.2.12 префиксы (картинка + подпись) */
+.osx-prefix{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin:0 4px;padding:1px 6px;border-radius:8px;background:var(--bg-tertiary,#1e1f22);border:1px solid var(--border-color,#2a2d33);font-size:11px;font-weight:700;line-height:1.5;color:var(--text-secondary,#b5bac1);max-width:170px;overflow:hidden;}
+.osx-prefix img{width:14px;height:14px;border-radius:3px;object-fit:cover;display:block;flex:0 0 auto;}
+.osx-prefix-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.osx-prefix.osx-prefix-lg{font-size:12.5px;padding:3px 10px;border-radius:12px;margin:6px auto;max-width:230px;}
+.osx-prefix.osx-prefix-lg img{width:18px;height:18px;border-radius:4px;}
+/* v0.2.12 редизайн чатов (Telegram-style) */
+.messages-container{padding:14px 16px 16px!important;gap:2px!important;}
+.message{position:relative;max-width:72%!important;padding:7px 12px 6px!important;border-radius:16px!important;box-shadow:0 1px 1.5px rgba(0,0,0,.16);font-size:14.5px;line-height:1.42;}
+.message:not(.own){background:var(--bg-secondary,#2b2d31)!important;border-bottom-left-radius:6px!important;}
+.message.own{border-bottom-right-radius:6px!important;}
+.message.own + .message.own,.message:not(.own) + .message:not(.own){margin-top:1px;}
+.message-info{font-weight:700;font-size:12px;margin-bottom:2px;color:var(--accent,#5865f2);}
+.message.own .message-info{color:rgba(255,255,255,.9);}
+.message-meta{opacity:.65;}
+.message .message-media{border-radius:12px!important;}
+@media(max-width:640px){.message{max-width:86%!important;}}
+/* v0.2.12 каналы polish */
+#osxChannelsModal .osx-list-item,#osxChViewModal .osx-list-item{border-radius:12px;transition:background .15s ease,transform .12s ease;}
+#osxChannelsModal .osx-list-item:hover,#osxChViewModal .osx-list-item:hover{transform:translateX(2px);}
+#osxChMsgs .osx-card{border-radius:14px;}
+
+.chat-area{position:relative;}
+.osx-scroll-btn{ position:absolute; right:18px; bottom:88px; width:42px; height:42px; border-radius:50%; background:var(--accent); color:#fff; border:none; cursor:pointer; box-shadow:var(--shadow); display:none; align-items:center; justify-content:center; font-size:15px; z-index:30; opacity:0; transform:translateY(8px); transition:opacity .2s ease, transform .2s ease; }
+.osx-scroll-btn.show{ display:flex; opacity:1; transform:translateY(0); }
+.osx-scroll-btn:hover{ filter:brightness(1.12); transform:translateY(-2px); }
+.osx-scroll-btn .osx-unread{ position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:var(--red,#ed4245); color:#fff; font-size:10px; font-weight:700; display:none; align-items:center; justify-content:center; }

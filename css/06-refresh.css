@@ -1,0 +1,93 @@
+/* OSANTIX · UI Refresh + звонки
+   Собрано из блоков монолита; порядок каскада сохранён. */
+
+/* ===== OSANTIX UI REFRESH (beta-0.2) ===== */
+:root{
+  --osx-r: 14px; --osx-r-sm: 10px; --osx-r-lg: 20px;
+  --osx-elev-1: 0 2px 8px rgba(0,0,0,.18);
+  --osx-elev-2: 0 10px 32px rgba(0,0,0,.34);
+  --osx-grad: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 62%, #6ab7ff));
+  --osx-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --osx-soft2: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+/* smooth scrollbars */
+*{ scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+*::-webkit-scrollbar{ width:10px; height:10px; }
+*::-webkit-scrollbar-thumb{ background: var(--border-color); border-radius:8px; border:2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover{ background: var(--text-muted); background-clip: padding-box; }
+*::-webkit-scrollbar-track{ background: transparent; }
+html{ scroll-behavior: smooth; }
+
+/* sidebar list items */
+.chat-item, .friend-item, .user-item{ border-radius: var(--osx-r-sm)!important; transition: background .16s ease, transform .1s ease, box-shadow .16s ease!important; position:relative; }
+.chat-item:hover, .friend-item:hover, .user-item:hover{ background: var(--osx-soft)!important; }
+.chat-item:active{ transform: scale(.99); }
+.chat-item.active, .chat-item[aria-selected="true"]{ background: var(--osx-soft2)!important; }
+.chat-item.active::before{ content:''; position:absolute; left:0; top:14%; bottom:14%; width:3px; border-radius:0 3px 3px 0; background: var(--accent); }
+.chat-avatar, .avatar, .post-avatar{ box-shadow: var(--osx-elev-1); }
+
+/* tabs */
+.tab-btn{ border-radius: 10px 10px 0 0; transition: color .16s ease, background .16s ease, border-color .16s ease!important; }
+.tab-btn:hover{ color: var(--text-primary)!important; background: var(--osx-soft)!important; }
+.tab-btn.active{ color: var(--text-primary)!important; border-bottom-color: var(--accent)!important; }
+
+/* generic buttons */
+.edit-profile-btn, .logout-btn, .post-action-btn, .small-btn, button.primary, .btn-primary{ transition: transform .12s ease, filter .16s ease, background .16s ease!important; }
+.edit-profile-btn:hover, .logout-btn:hover, .small-btn:hover, button.primary:hover, .btn-primary:hover{ transform: translateY(-1px); filter: brightness(1.06); }
+.edit-profile-btn:active, .logout-btn:active, .small-btn:active{ transform: translateY(0) scale(.98); }
+
+/* icon buttons */
+.icon-btn{ transition: background .16s ease, transform .12s ease, color .16s ease!important; }
+.icon-btn:hover{ background: var(--osx-soft2)!important; color: var(--accent)!important; transform: translateY(-1px); }
+.icon-btn:active{ transform: scale(.94); }
+
+/* inputs */
+input, textarea, select, .search-input, .message-input{ transition: border-color .16s ease, box-shadow .16s ease, background .16s ease!important; }
+input:focus, textarea:focus, select:focus, .search-input:focus, .message-input:focus{ outline:none!important; border-color: var(--accent)!important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent)!important; }
+
+/* chat header */
+.chat-header, .feed-header{ backdrop-filter: blur(6px); }
+.chat-header{ box-shadow: 0 1px 0 var(--border-color); }
+
+/* message bubbles polish */
+.message{ box-shadow: var(--osx-elev-1); transition: transform .1s ease; }
+.message.sent, .message.own, .message[data-own="1"]{ background: var(--osx-grad)!important; color:#fff!important; }
+.message.sent *, .message.own *{ color:#fff!important; }
+.message-meta, .message-info{ opacity:.85; }
+
+/* input area */
+.input-area{ box-shadow: 0 -1px 0 var(--border-color); }
+.send-btn, #sendBtn{ background: var(--osx-grad)!important; transition: transform .12s ease, filter .16s ease!important; }
+.send-btn:hover, #sendBtn:hover{ transform: translateY(-1px) scale(1.04); filter: brightness(1.08); }
+.send-btn:active, #sendBtn:active{ transform: scale(.95); }
+
+/* modals */
+.modal{ transition: opacity .25s ease, visibility .25s ease!important; }
+.modal-content{ border-radius: var(--osx-r-lg)!important; box-shadow: var(--osx-elev-2)!important; border:1px solid var(--border-color); animation: osxPop .26s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes osxPop{ from{ opacity:0; transform: translateY(10px) scale(.97); } to{ opacity:1; transform:none; } }
+.modal-footer button, .modal-content button.primary{ border-radius: var(--osx-r-sm); }
+
+/* search */
+.search-input{ border-radius: 999px!important; }
+
+/* cards / posts */
+.post-card, .post, .osx-card{ border-radius: var(--osx-r)!important; transition: transform .14s ease, box-shadow .16s ease!important; }
+.post-card:hover, .osx-card:hover{ box-shadow: var(--osx-elev-1); }
+
+/* badges/chips smoothing */
+.osx-badges, .osx-vbadge, .osx-lvl, .osx-eq, .osx-friend-chip, .custom-prefix, .osx-prefix-t{ transition: transform .12s ease; }
+
+/* focus-visible accessibility */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* subtle entrance for chat/right panels */
+.chat-area.active, .right-panel{ animation: osxFade .22s ease; }
+@keyframes osxFade{ from{ opacity:.4; } to{ opacity:1; } }
+
+.call-controls button{ transition: transform .12s ease, background .16s ease, color .16s ease; }
+.call-controls button:hover{ transform: translateY(-2px) scale(1.06); }
+.call-controls button.active-off{ background:#fff!important; color:#111!important; }
+.call-controls button.active-on{ background: var(--accent)!important; color:#fff!important; }
+.call-quality{ position:absolute; top:14px; left:14px; z-index:4; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.5); color:var(--text-muted); }
+#localVideo{ cursor:move; transition: box-shadow .2s ease; }
+#localVideo:hover{ box-shadow:0 6px 22px rgba(0,0,0,.6); }
