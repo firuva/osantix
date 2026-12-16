@@ -147,8 +147,14 @@ async function searchUsers(q) {
     if (!q.trim() || !currentUser) { searchResults.innerHTML = ''; return; }
     const __now = Date.now();
     if (!window.__usersCache || (__now - (window.__usersCacheAt || 0)) > 15000) {
-        window.__usersCache = await db.collection('users').limit(200).get();
-        window.__usersCacheAt = __now;
+        // Первый поиск ждёт загрузки 200 профилей — показываем, что идём, а не «пусто».
+        if (!window.__usersCache) searchResults.innerHTML = '<div style="color:var(--text-muted); padding:8px; font-size:12px;">Ищу…</div>';
+        if (!window.__usersCachePromise || (__now - (window.__usersCacheAt || 0)) > 15000) {
+            window.__usersCachePromise = db.collection('users').limit(200).get()
+                .then(s => { window.__usersCache = s; window.__usersCacheAt = Date.now(); return s; })
+                .catch(e => { window.__usersCachePromise = null; throw e; });
+        }
+        window.__usersCache = await window.__usersCachePromise;
     }
     const snap = window.__usersCache;
     const res = [];

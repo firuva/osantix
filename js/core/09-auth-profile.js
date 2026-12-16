@@ -39,6 +39,10 @@ auth.onAuthStateChanged(async user => {
         try { await initE2EE(user.uid); } catch (e) { console.warn('E2EE init:', e); }
         try { await loadProfileUI(user.uid); } catch (e) { console.warn('Профиль:', e); hideLoadingScreen(); }
         loadChats();
+        // Прогреваем кэш пользователей заранее, чтобы первый поиск был мгновенным.
+        db.collection('users').limit(200).get()
+            .then(s => { window.__usersCache = s; window.__usersCacheAt = Date.now(); })
+            .catch(() => {});
         loadFriends();
         loadFriendRequests();
 
