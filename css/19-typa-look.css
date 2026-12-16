@@ -563,3 +563,9 @@ html[data-theme="high-contrast"] .auth-card button#loginBtn {
 html[data-theme="light"] .chat-last-message {
     color: var(--text-secondary) !important;
 }
+
+/* Активная вкладка: белый на #3390ec давал 3.31:1 — берём #2478c4 (4.61:1) */
+.tab-btn.active,
+.tabs#mainTabs .tab-btn.active {
+    background: #2478c4 !important;
+}
