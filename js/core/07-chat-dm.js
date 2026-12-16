@@ -70,8 +70,9 @@ async function sendMessage() {
         timestamp: firebase.firestore.FieldValue.serverTimestamp()
     };
     if (window.__replyingTo) messageData.replyTo = { id: window.__replyingTo.id, name: window.__replyingTo.name };
+    let convKey = null;
     try {
-        const convKey = await getConversationKey(peerUid);
+        convKey = await getConversationKey(peerUid);
         if (convKey && (text || mediaUrl)) {
             if (text) { const e = await OsantixCrypto.encryptString(convKey, text); messageData.encText = e.ciphertext; messageData.encIv = e.iv; }
             if (mediaUrl) { const em = await OsantixCrypto.encryptString(convKey, mediaUrl); messageData.encMedia = em.ciphertext; messageData.encMediaIv = em.iv; }
