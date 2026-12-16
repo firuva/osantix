@@ -54,6 +54,14 @@
     }
     #tgRail { display: none !important; }          /* папки живут в шторке */
     #sidebarToggle { display: none !important; }   /* дублирует бургер в шапке */
+    /* Рейки нет — бургер шторки должен быть виден (17-й слой его скрывает) */
+    #tgBurger {
+        display: flex !important;
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        flex: 0 0 40px !important;
+    }
 
     /* Шапка списка: учитываем «челку» */
     #tgTopBar {

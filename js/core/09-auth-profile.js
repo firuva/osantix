@@ -216,11 +216,18 @@ document.getElementById('uploadBannerBtn').onclick = () => {
 };
 
 document.getElementById('logoutBtn').onclick = async () => {
+    // Сначала отписываем всё: иначе листенеры ловят permission-denied после отзыва токена.
     if (messagesUnsubscribe) messagesUnsubscribe();
     if (chatsUnsubscribe) chatsUnsubscribe();
     if (friendRequestsListener) friendRequestsListener();
-    if (currentUser) await db.collection('users').doc(currentUser.uid).update({ online: false, lastSeen: new Date() });
-    auth.signOut();
+    if (chatDocUnsub) { chatDocUnsub(); chatDocUnsub = null; }
+    if (peerDocUnsub) { peerDocUnsub(); peerDocUnsub = null; }
+    if (typeof groupsListUnsub !== 'undefined' && groupsListUnsub) { groupsListUnsub(); groupsListUnsub = null; }
+    if (currentUser) {
+        // Статус «офлайн» не критичен: не даём квоте или сети заблокировать выход.
+        try { await db.collection('users').doc(currentUser.uid).update({ online: false, lastSeen: new Date() }); } catch (e) { /* no-op */ }
+    }
+    try { await auth.signOut(); } catch (e) { console.warn('signOut', e); }
 };
 
 window.sendFriendRequest = sendFriendRequest;

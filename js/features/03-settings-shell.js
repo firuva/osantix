@@ -39,7 +39,7 @@
     mc._select=select;
     function panelFor(id){ if(panels[id]) return panels[id]; var meta=null; for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) meta=CATS[i]; if(!meta) meta={icon:'\u2699\uFE0F',name:id}; var pa=el('div','osx-set-panel'); pa.setAttribute('data-cat',id); bd.appendChild(pa); panels[id]=pa; var btn=el('button',null,'<span style="width:20px;text-align:center;">'+meta.icon+'</span> '+meta.name); btn.setAttribute('data-cat',id); btn.onclick=function(){ select(id); }; nav.appendChild(btn); return pa; }
     var ext=mc.querySelector('#extSettingsBlock'); if(ext && ext.parentNode===mc){ while(ext.firstChild){ mc.insertBefore(ext.firstChild, ext); } ext.parentNode.removeChild(ext); }
-    var groups=[].slice.call(mc.children).filter(function(c){ if(c===wrap||c===foot) return false; var t=c.tagName; if(t==='H2'||t==='SCRIPT'||t==='STYLE'||t==='LINK') return false; return true; });
+    var groups=[].slice.call(mc.children).filter(function(c){ if(c===wrap||c===foot) return false; var t=c.tagName; if(t==='H2'||t==='SCRIPT'||t==='STYLE'||t==='LINK') return false; if(c.classList && (c.classList.contains('osx-x') || c.classList.contains('osx-tgsh'))) return false; return true; });
     groups.forEach(function(g){ panelFor(catOf(g)).appendChild(g); });
     var ap=panelFor('appearance');
     if(!ap.querySelector('.osx-font-grp')){
