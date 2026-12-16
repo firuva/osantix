@@ -78,6 +78,7 @@ auth.onAuthStateChanged(async user => {
         if (peerDocUnsub) { peerDocUnsub(); peerDocUnsub = null; }
         if (presenceInterval) { clearInterval(presenceInterval); presenceInterval = null; }
         myKeyPair = null; myPublicJwk = null;
+        if (typeof resetE2EEWait === 'function') resetE2EEWait();
         Object.keys(sharedKeyCache).forEach(k => delete sharedKeyCache[k]);
         Object.keys(peerKeyCache).forEach(k => delete peerKeyCache[k]);
         currentUser = null;

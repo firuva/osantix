@@ -142,11 +142,25 @@ async function initE2EE(uid) {
         } catch (e) { console.warn('E2EE: резервная копия ключа не удалась', e); }
     } catch (e) {
         console.warn('E2EE init error:', e);
+    } finally {
+        if (myKeyPair) markE2EEReady();
     }
 }
 
-async function getConversationKey(peerUid) {
-    if (!OsantixCrypto.supported || !myKeyPair) return null;
+let __e2eeReadyResolve;
+let e2eeReady = new Promise(r => { __e2eeReadyResolve = r; });
+function markE2EEReady() { try { __e2eeReadyResolve(); } catch (e) {} }
+function resetE2EEWait() { e2eeReady = new Promise(r => { __e2eeReadyResolve = r; }); }
+
+async function getConversationKey(peerUid, waitMs) {
+    if (!OsantixCrypto.supported) return null;
+    if (!myKeyPair && waitMs !== 0) {
+        // Гонка при старте: чат может открыться раньше, чем E2EE-ключи готовы.
+        // Ждём их, чтобы не отправить сообщение открытым текстом.
+        await Promise.race([e2eeReady, new Promise(r => setTimeout(r, waitMs || 8000))]);
+        if (!myKeyPair) return null;
+    }
+    if (!myKeyPair) return null;
     if (sharedKeyCache[peerUid]) return sharedKeyCache[peerUid];
     try {
         let peerJwk = peerKeyCache[peerUid];

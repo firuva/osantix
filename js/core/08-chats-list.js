@@ -31,7 +31,7 @@ function loadChats() {
                 pid: row.pid,
                 name: uData.displayName || uData.username || 'Пользователь',
                 avatar: uData.photoURL || 'https://placehold.co/42x42/404249/white?text=U',
-                lastMessage: await window.__osxDecodePreview(await getConversationKey(row.pid), row.lastMessage),
+                lastMessage: await window.__osxDecodePreview(await getConversationKey(row.pid, 0), row.lastMessage),
                 updatedAt: row.updatedAt,
                 device: uData.device || null,
                 showDevice: uData.showDevice !== false,

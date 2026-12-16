@@ -17,7 +17,7 @@
       if(md.enc){
         if(md.encText){
           try{
-            var key = (typeof getConversationKey==='function') ? await getConversationKey(pid) : null;
+            var key = (typeof getConversationKey==='function') ? await getConversationKey(pid, 0) : null;
             if(key && window.OsantixCrypto){ var t = await OsantixCrypto.decryptString(key, md.encText, md.encIv); if(t) return String(t); }
           }catch(e){}
           return ml || 'Сообщение';
