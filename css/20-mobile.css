@@ -1,0 +1,401 @@
+/* ============================================================
+   OSANTIX · Слой 20 — мобильная версия (телефоны и планшеты)
+   ------------------------------------------------------------
+   Грузится ПОСЛЕДНИМ. Всё, что здесь есть, активно только на
+   узких экранах (<= 900px), десктоп не затрагивается.
+
+   Принципы:
+   · одна колонка: список чатов ↔ переписка (класс .chat-open);
+   · нижняя таб-панель как в мобильном Telegram;
+   · аватар 46px, строка 70px — палец попадает без прицела;
+   · safe-area для «челки» и домашней полоски iPhone;
+   · высота через dvh, чтобы адресная строка не обрезала ввод.
+   ============================================================ */
+
+@media (max-width: 900px) {
+
+    /* ---------- 1. Каркас ---------- */
+    html, body {
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden !important;
+        overscroll-behavior: none;
+    }
+    body { position: fixed; inset: 0; }
+
+    .app-container,
+    .messenger-ui {
+        height: 100dvh !important;
+        width: 100vw !important;
+        overflow: hidden !important;
+    }
+
+    /* Нижняя таб-панель занимает 62px + safe-area */
+    .messenger-ui {
+        --osx-tabbar: calc(62px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ---------- 2. Список чатов (первый экран) ---------- */
+    .sidebar {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 100dvh !important;
+        padding-left: 0 !important;  /* левая «рейка» на телефоне не нужна */
+        border-right: 0 !important;
+        z-index: 1 !important;
+        transform: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        background: var(--bg-secondary) !important;
+        overflow: hidden !important;
+    }
+    #tgRail { display: none !important; }          /* папки живут в шторке */
+    #sidebarToggle { display: none !important; }   /* дублирует бургер в шапке */
+
+    /* Шапка списка: учитываем «челку» */
+    #tgTopBar {
+        padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+    }
+
+    /* Список прокручивается, но не под таб-баром */
+    .sidebar .tab-content {
+        padding-bottom: calc(var(--osx-tabbar) + 4px) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+    .sidebar #chatsList { padding: 0 4px; }
+    .sidebar #friendsList, .sidebar #requestsList { padding: 0 4px; }
+
+    /* Строки чатов крупнее */
+    .chat-item {
+        min-height: 70px !important;
+        margin: 1px 6px !important;
+        padding: 10px 10px !important;
+    }
+    .chat-item .chat-ava-wrap,
+    .chat-item .chat-avatar {
+        width: 46px !important;
+        height: 46px !important;
+        flex: 0 0 46px !important;
+    }
+    .chat-item .chat-name { font-size: 15px !important; }
+    .chat-item .chat-last-message { font-size: 13.5px !important; }
+
+    /* Кнопки-действия в строке всегда видны — hover на тач не бывает */
+    .chat-item .chat-pin-btn,
+    .chat-item .chat-arch-btn,
+    .chat-item .chat-mute-btn {
+        opacity: .55 !important;
+        width: 30px !important;
+        height: 30px !important;
+    }
+
+    /* ---------- 3. Переписка (второй экран) ---------- */
+    .right-panel {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        min-width: 0 !important;
+        height: 100dvh !important;
+        z-index: 5 !important;
+        transform: translate3d(100%, 0, 0) !important;
+        transition: transform .24s cubic-bezier(.22, .61, .36, 1) !important;
+        display: flex !important;
+        background: var(--tg-main, var(--bg-primary)) !important;
+        will-change: transform;
+    }
+    .messenger-ui.chat-open .right-panel {
+        transform: translate3d(0, 0, 0) !important;
+    }
+    /* Пока переписка открыта — список не ловит тапы */
+    .messenger-ui:not(.chat-open) .right-panel { pointer-events: none; }
+    .messenger-ui.chat-open .right-panel { pointer-events: auto; }
+
+    .chat-area {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* Шапка чата: «челка» сверху, компактная высота */
+    .chat-header {
+        min-height: 56px !important;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 6px 6px !important;
+        gap: 4px !important;
+        flex: 0 0 auto !important;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, .18) !important;
+    }
+    .chat-header-avatar,
+    .chat-header-avatar img {
+        width: 40px !important;
+        height: 40px !important;
+        flex: 0 0 40px !important;
+    }
+    .chat-header-name { font-size: 15.5px !important; }
+    .chat-header-status-text { font-size: 12.5px !important; }
+    .chat-header-info { min-width: 0 !important; flex: 1 1 auto !important; }
+    .chat-header-name,
+    .chat-header-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Кнопки шапки: 44px минимум; второстепенные прячем в меню */
+    .header-call-btn,
+    .close-chat-btn {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        flex: 0 0 44px !important;
+    }
+    .chat-header #exportChatBtn,
+    .chat-header #clearChatBtn,
+    .chat-header #osxWallBtn,
+    .chat-header #chatSearchBtn { display: none !important; }
+    /* «Крестик» закрытия на телефоне — это «назад» */
+    #closeChatBtn { order: -1; }
+
+    /* ---------- 4. Лента сообщений ---------- */
+    .messages-container {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        padding: 10px 10px 6px !important;
+    }
+    .messages-container .message {
+        max-width: 88% !important;
+        font-size: 15px !important;
+        line-height: 1.36 !important;
+        padding: 7px 10px 5px !important;
+    }
+    .messages-container .message .message-media {
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 46vh;
+    }
+    /* Меню сообщения по тапу — работает и так, но подскажем размер шрифта */
+    .message .msg-actions { display: none !important; }
+
+    /* ---------- 5. Поле ввода ---------- */
+    .input-area {
+        flex: 0 0 auto !important;
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+        background: var(--tg-side, var(--bg-secondary)) !important;
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 55%, transparent) !important;
+    }
+    .input-area .input-row {
+        border-radius: 22px !important;
+        padding: 3px 4px !important;
+        gap: 0 !important;
+    }
+    .input-area .input-row .icon-btn {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+    }
+    .input-area .text-input {
+        min-height: 42px !important;
+        max-height: 120px !important;
+        padding: 11px 6px !important;
+        font-size: 16px !important; /* 16px — iOS не зумит страницу */
+    }
+    .input-area #sendBtn {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+    }
+    /* На телефоне оставляем: вложение, голосовое, текст, отправить */
+    .input-area .emoji-btn { display: none !important; }
+
+    /* «Прилипающая» дата и кнопка вниз не перекрывают ввод */
+    #osxScrollBtn { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+
+    /* ---------- 6. Нижняя таб-панель ---------- */
+    .osx-tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(62px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        display: flex;
+        align-items: stretch;
+        background: var(--tg-side, var(--bg-secondary));
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 60%, transparent);
+        z-index: 40;
+        transition: transform .22s cubic-bezier(.22, .61, .36, 1);
+    }
+    /* В открытом чате таб-бар уезжает вниз — место для клавиатуры */
+    body.osx-chat-open .osx-tabbar { transform: translateY(110%); }
+    /* Пока не вошли — таб-бара нет */
+    body:not(.osx-authed) .osx-tabbar { display: none !important; }
+
+    .osx-tabbar .osx-tab {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: none;
+        background: none;
+        color: var(--tg-sub, var(--text-secondary));
+        font-size: 10.5px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        position: relative;
+        padding: 6px 0 4px;
+        -webkit-tap-highlight-color: transparent;
+        transition: color .16s ease;
+    }
+    .osx-tabbar .osx-tab i {
+        font-size: 20px;
+        line-height: 1;
+        transition: transform .18s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .osx-tabbar .osx-tab.active { color: var(--accent); }
+    .osx-tabbar .osx-tab.active i { transform: translateY(-1px) scale(1.08); }
+    .osx-tabbar .osx-tab:active i { transform: scale(.9); }
+    /* Пилюля под иконкой активной вкладки */
+    .osx-tabbar .osx-tab.active::before {
+        content: '';
+        position: absolute;
+        top: 4px;
+        width: 48px;
+        height: 30px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        z-index: -1;
+    }
+    /* Бейдж непрочитанного */
+    .osx-tabbar .osx-tab-badge {
+        position: absolute;
+        top: 2px;
+        right: calc(50% - 20px);
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 9px;
+        background: var(--red);
+        color: #fff;
+        font-size: 10.5px;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+    .osx-tabbar .osx-tab-badge.show { display: flex; }
+
+    /* ---------- 7. Модальные окна на телефоне ---------- */
+    .modal { padding: 12px !important; align-items: flex-end !important; }
+    .modal-content {
+        width: 100% !important;
+        max-width: none !important;
+        max-height: calc(100dvh - 48px) !important;
+        border-radius: 20px 20px 14px 14px !important;
+        padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        animation: osxSheetUp .26s cubic-bezier(.2, .9, .3, 1) both;
+    }
+    @keyframes osxSheetUp {
+        from { opacity: 0; transform: translateY(28px); }
+        to   { opacity: 1; transform: none; }
+    }
+    .modal-content h2 { font-size: 18px !important; margin-bottom: 12px !important; }
+    .form-group input,
+    .form-group textarea,
+    .form-group select { font-size: 16px !important; }
+
+    /* Кнопки в модалках — во всю ширину, палец не промахнётся */
+    .modal-footer { flex-direction: column-reverse; gap: 8px; }
+    .modal-footer .small-btn {
+        width: 100% !important;
+        min-height: 46px !important;
+        font-size: 15px !important;
+        border-radius: 12px !important;
+    }
+
+    /* ---------- 8. Меню сообщения / контекст ---------- */
+    .osx-ctx-menu,
+    .osx-ctx-list { min-width: min(280px, calc(100vw - 24px)) !important; }
+    .osx-ctx-list button { min-height: 46px; font-size: 15px !important; }
+
+    /* ---------- 9. Всплывающие элементы ---------- */
+    .osx-msg-toast-wrap { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+    .notification-permission-btn {
+        top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+        right: 8px !important;
+        font-size: 11px !important;
+        padding: 6px 12px !important;
+        min-height: 36px;
+    }
+    /* Плавающие «шестерёнка» и палитра на телефоне не нужны — есть настройки */
+    #osxGearBtn, .osx-theme-btn, .theme-switcher { display: none !important; }
+    #installBtn { display: none !important; }
+
+    /* ---------- 10. Экран входа ---------- */
+    .auth-container {
+        padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .auth-card {
+        width: 100% !important;
+        max-width: 420px !important;
+        padding: 26px 20px 22px !important;
+        border-radius: 20px !important;
+    }
+    .osx-auth-logo {
+        width: 88px; height: 88px; font-size: 38px; margin-bottom: 14px;
+    }
+    .auth-card h2 { font-size: 22px !important; margin-bottom: 16px !important; }
+    .osx-fld input { height: 52px; }
+
+    /* ---------- 11. Шторка (drawer) ---------- */
+    #tgDrawer {
+        width: min(84vw, 340px) !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        border-radius: 0 18px 18px 0;
+    }
+    #tgDrawer .tg-di {
+        min-height: 48px !important;
+        font-size: 15px !important;
+    }
+    #tgDrawer .tg-dfoot {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* ---------- 12. Мелочи ---------- */
+    .osx-system-msg { max-width: 100% !important; margin: 8px 0 !important; }
+    .osx-scroll-btn { width: 42px !important; height: 42px !important; }
+    #pinBar { padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important; }
+
+    /* Горизонтальный свайп-выделение не должно выделять текст случайно */
+    .chat-item, .osx-tabbar, .chat-header { -webkit-user-select: none; user-select: none; }
+}
+
+/* ---------- Совсем узкие экраны ---------- */
+@media (max-width: 380px) {
+    .chat-item .chat-ava-wrap,
+    .chat-item .chat-avatar {
+        width: 44px !important;
+        height: 44px !important;
+        flex: 0 0 44px !important;
+    }
+    .input-area .input-row .icon-btn,
+    .input-area #sendBtn { width: 38px !important; height: 38px !important; min-width: 38px !important; }
+    .chat-header-avatar,
+    .chat-header-avatar img { width: 36px !important; height: 36px !important; flex: 0 0 36px !important; }
+    .osx-tabbar .osx-tab { font-size: 10px; }
+    .messages-container .message { max-width: 92% !important; }
+}
+
+/* ---------- Планшеты: две колонки остаются, но крупнее тач-таргеты ---------- */
+@media (min-width: 769px) and (max-width: 1100px) {
+    .sidebar { width: 300px !important; min-width: 280px !important; }
+    .chat-item { min-height: 66px !important; }
+}

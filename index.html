@@ -2,8 +2,16 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>OSANTIX — Telegram Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <title>OSANTIX — Messenger</title>
+    <meta name="description" content="OSANTIX — мессенджер с полным шифрованием: личные и групповые чаты, звонки, каналы.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="OSANTIX — Messenger">
+    <meta property="og:description" content="Мессенджер с полным шифрованием: чаты, звонки, каналы.">
+    <meta property="og:site_name" content="OSANTIX">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="OSANTIX — Messenger">
+    <meta name="twitter:description" content="Мессенджер с полным шифрованием: чаты, звонки, каналы.">
     <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%235865f2'/><text x='50' y='54' font-size='60' text-anchor='middle' dominant-baseline='central' fill='white'>✦</text></svg>">
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -35,6 +43,10 @@
     <link rel="stylesheet" href="css/16-telegram-final.css?v=20261216a">
     <link rel="stylesheet" href="css/17-rail.css?v=20261216a">
     <link rel="stylesheet" href="css/18-presence.css?v=20261216a">
+
+    <!-- Новые слои (грузятся последними) -->
+    <link rel="stylesheet" href="css/19-typa-look.css?v=20261216b">
+    <link rel="stylesheet" href="css/20-mobile.css?v=20261216b">
 </head>
 
 <body>
@@ -383,6 +395,7 @@
 
 <!-- ============ ЯДРО (порядок выполнения сохранён) ============ -->
 <script src="js/core/01-firebase.js?v=20261216a"></script>
+<script src="js/core/00-maintenance.js?v=20261216a"></script>
 <script src="js/core/02-crypto.js?v=20261216a"></script>
 <script src="js/core/03-theme-changelog.js?v=20261216a"></script>
 <script src="js/core/04-notifications-lock.js?v=20261216a"></script>
@@ -458,5 +471,10 @@
 <script src="js/features/55-add-device.js?v=20261216a"></script>
 <script src="js/features/56-rail.js?v=20261216a"></script>
 <script src="js/features/57-privacy-device.js?v=20261216a"></script>
+
+<!-- ============ НОВЫЕ СЛОИ (грузятся последними) ============ -->
+<script src="js/features/58-mobile-tabbar.js?v=20261216b"></script>
+<script src="js/features/59-auth-polish.js?v=20261216b"></script>
+<script src="js/features/60-mobile-gestures.js?v=20261216b"></script>
 </body>
 </html>

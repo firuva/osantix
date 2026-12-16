@@ -1,0 +1,513 @@
+/* ============================================================
+   OSANTIX · Слой 19 — единый визуальный язык (референс: ТяпаGram)
+   ------------------------------------------------------------
+   Грузится ПОСЛЕДНИМ: перекрывает все предыдущие «полировочные» слои.
+   Здесь только внешний вид: метрики, радиусы, тени, состояния.
+   Логика и разметка не меняются — всё красится через те же классы.
+
+   Если нужна палитра референса 1:1 (графит + фиолетовый акцент),
+   раскомментируйте блок .osx-palette-typa в конце файла.
+   ============================================================ */
+
+/* ---------- 1. Токены ---------- */
+:root {
+    --osx-row-h: 72px;          /* высота строки чата                 */
+    --osx-av: 54px;             /* аватар в списке чатов              */
+    --osx-av-head: 42px;        /* аватар в шапке чата                */
+    --osx-bubble-r: 14px;       /* радиус пузыря                      */
+    --osx-bubble-tail: 4px;     /* приплюснутый угол «хвоста»         */
+    --osx-elev-1: 0 1px 2px rgba(0, 0, 0, .18);
+    --osx-elev-2: 0 4px 14px rgba(0, 0, 0, .28);
+    --osx-elev-3: 0 12px 42px rgba(0, 0, 0, .45);
+    --osx-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 34%, transparent);
+    --osx-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* ---------- 2. Раскладка ---------- */
+@media (min-width: 901px) {
+    .sidebar {
+        width: var(--osx-sb, 380px) !important;
+        min-width: 320px !important;
+    }
+}
+
+.right-panel {
+    background: var(--tg-main, var(--bg-primary)) !important;
+}
+
+/* ---------- 3. Поиск в сайдбаре ---------- */
+.sidebar .osx-chat-filter,
+.sidebar #chatFilterInput,
+.sidebar #searchUsersInput {
+    height: 42px !important;
+    border-radius: 999px !important;
+    border: 2px solid transparent !important;
+    background: var(--tg-search, var(--bg-input)) !important;
+    padding: 0 16px !important;
+    font-size: 14.5px !important;
+    transition: border-color .16s var(--osx-ease), background .16s var(--osx-ease) !important;
+}
+.sidebar .osx-chat-filter:focus,
+.sidebar #chatFilterInput:focus,
+.sidebar #searchUsersInput:focus {
+    border-color: var(--accent) !important;
+    background: var(--bg-secondary) !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+/* ---------- 4. Строка чата ---------- */
+.chat-item {
+    min-height: var(--osx-row-h) !important;
+    margin: 2px 8px !important;
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    gap: 12px !important;
+    transition: background .13s var(--osx-ease), transform .13s var(--osx-ease) !important;
+}
+@media (hover: hover) {
+    .chat-item:hover {
+        background: var(--tg-hover, var(--bg-tertiary)) !important;
+        transform: translateX(2px);
+    }
+}
+.chat-item:active { transform: scale(.985); }
+
+.chat-item .chat-ava-wrap,
+.chat-item .chat-avatar {
+    width: var(--osx-av) !important;
+    height: var(--osx-av) !important;
+    flex: 0 0 var(--osx-av) !important;
+    border-radius: 50% !important;
+}
+.chat-item .chat-avatar { object-fit: cover; background: var(--bg-tertiary); }
+
+.chat-item .chat-name {
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -.1px;
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+.chat-item .chat-name .cn-ellip {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+}
+.chat-item .chat-last-message {
+    font-size: 14px !important;
+    color: var(--tg-sub, var(--text-secondary)) !important;
+    margin-top: 3px !important;
+    line-height: 1.3;
+}
+.chat-item .chat-time {
+    font-size: 12px !important;
+    color: var(--tg-sub, var(--text-muted)) !important;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+.chat-item .chat-status-text {
+    font-size: 12px !important;
+    color: var(--tg-sub, var(--text-muted)) !important;
+    margin-top: 1px;
+}
+
+.chat-item.active,
+.chat-item[aria-selected="true"] {
+    background: var(--accent) !important;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--accent) 35%, transparent) !important;
+}
+.chat-item.active .chat-name,
+.chat-item.active .chat-name *,
+.chat-item.active .chat-last-message,
+.chat-item.active .chat-time,
+.chat-item.active .chat-status-text { color: #fff !important; }
+.chat-item.active .chat-last-message,
+.chat-item.active .chat-time,
+.chat-item.active .chat-status-text { color: rgba(255, 255, 255, .82) !important; }
+
+/* Бейдж непрочитанного — «таблетка» как в референсе */
+.chat-unread-badge {
+    min-width: 22px !important;
+    height: 22px !important;
+    padding: 0 7px !important;
+    border-radius: 11px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent) !important;
+    color: #fff !important;
+    margin-left: auto;
+}
+.chat-item.active .chat-unread-badge {
+    background: #fff !important;
+    color: var(--accent) !important;
+}
+
+/* Кнопки-действия в строке: не мешают, появляются по наведению */
+.chat-item .chat-pin-btn,
+.chat-item .chat-arch-btn,
+.chat-item .chat-mute-btn { opacity: 0; transition: opacity .14s var(--osx-ease); }
+@media (hover: hover) {
+    .chat-item:hover .chat-pin-btn,
+    .chat-item:hover .chat-arch-btn,
+    .chat-item:hover .chat-mute-btn,
+    .chat-item .chat-pin-btn.is-pinned,
+    .chat-item .chat-arch-btn.is-archived { opacity: 1; }
+}
+
+/* ---------- 5. Шапка чата ---------- */
+.chat-header {
+    min-height: 60px !important;
+    padding: 8px 14px !important;
+    background: var(--tg-side, var(--bg-secondary)) !important;
+    border-bottom: 1px solid transparent !important;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, .14) !important;
+    gap: 10px !important;
+    z-index: 4;
+}
+.chat-header-avatar,
+.chat-header-avatar img {
+    width: var(--osx-av-head) !important;
+    height: var(--osx-av-head) !important;
+}
+.chat-header-name {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    letter-spacing: -.15px;
+}
+.chat-header-status-text {
+    font-size: 13px !important;
+    margin-top: 1px;
+}
+/* «В сети» — зелёным, как в референсе */
+.chat-header-status-text.online,
+.chat-header-status-text[data-online="1"] { color: var(--green) !important; }
+
+.header-call-btn,
+.close-chat-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px !important;
+    transition: background .15s var(--osx-ease), color .15s var(--osx-ease) !important;
+}
+
+/* ---------- 6. Лента сообщений ---------- */
+.messages-container {
+    padding: 12px 16px 10px !important;
+    gap: 2px !important;
+    background-color: var(--tg-main, var(--bg-primary)) !important;
+    background-image:
+        radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 46%),
+        radial-gradient(circle at 84% 88%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 44%),
+        var(--tg-pattern, none) !important;
+}
+
+.messages-container .message {
+    max-width: min(560px, 76%) !important;
+    padding: 7px 11px 6px !important;
+    border-radius: var(--osx-bubble-r) !important;
+    font-size: 14.5px !important;
+    line-height: 1.38 !important;
+    box-shadow: var(--osx-elev-1) !important;
+    overflow: visible !important;
+    transition: transform .12s var(--osx-ease) !important;
+}
+.messages-container .message:active { transform: scale(.995); }
+
+/* Хвостики: только у последнего сообщения серии (модуль 33 ставит osx-grp-has-next) */
+.messages-container .message:not(.osx-grp-has-next) { position: relative; }
+.messages-container .message:not(.osx-grp-has-next):not(.own)::after {
+    content: '';
+    position: absolute;
+    left: -7px;
+    bottom: 0;
+    width: 9px;
+    height: 14px;
+    background: var(--tg-in, var(--bg-secondary));
+    clip-path: path('M9 0V14H1C6 12 9 7 9 0Z');
+    pointer-events: none;
+}
+.messages-container .message:not(.osx-grp-has-next).own::after {
+    content: '';
+    position: absolute;
+    right: -7px;
+    bottom: 0;
+    width: 9px;
+    height: 14px;
+    background: var(--tg-out, var(--accent));
+    clip-path: path('M0 0V14H8C3 12 0 7 0 0Z');
+    pointer-events: none;
+}
+/* Внутри серии углы поджимаются, чтобы сообщения «склеивались» */
+.messages-container .message.osx-grp-has-next:not(.own) { border-bottom-left-radius: 6px !important; }
+.messages-container .message.osx-grp-has-next.own { border-bottom-right-radius: 6px !important; }
+.messages-container .message.osx-grp-cont:not(.own) { border-top-left-radius: 6px !important; }
+.messages-container .message.osx-grp-cont.own { border-top-right-radius: 6px !important; }
+
+.messages-container .message .message-meta {
+    float: right;
+    margin: 5px 0 -2px 10px;
+    font-size: 11.5px !important;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: .78;
+}
+.messages-container .message .message-info {
+    font-size: 13px !important;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+/* Разделитель дат — стеклянная «таблетка» */
+.date-sep,
+.osx-sticky-date .osd-pill {
+    background: rgba(0, 0, 0, .34) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 4px 13px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .28) !important;
+    align-self: center !important;
+    width: fit-content !important;
+}
+html[data-theme="light"] .date-sep,
+html[data-theme="light"] .osx-sticky-date .osd-pill {
+    background: rgba(255, 255, 255, .78) !important;
+    color: #4a5a68 !important;
+}
+
+/* ---------- 7. Поле ввода ---------- */
+.input-area {
+    background: transparent !important;
+    border-top: none !important;
+    padding: 6px 12px 10px !important;
+}
+.input-area .input-row {
+    background: var(--tg-side, var(--bg-secondary)) !important;
+    border-radius: 24px !important;
+    box-shadow: var(--osx-elev-2) !important;
+    padding: 5px 6px !important;
+    gap: 2px !important;
+}
+.input-area .text-input {
+    min-height: 40px !important;
+    padding: 10px 8px !important;
+    font-size: 15px !important;
+    line-height: 20px !important;
+}
+.input-area .input-row .icon-btn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+}
+.input-area #sendBtn {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    background: var(--accent) !important;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 40%, transparent) !important;
+    transition: transform .1s var(--osx-ease), filter .15s var(--osx-ease) !important;
+}
+.input-area #sendBtn:active { transform: scale(.9); }
+
+/* ---------- 8. Экран входа ---------- */
+.auth-container {
+    background:
+        radial-gradient(ellipse 90% 60% at 50% -10%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+        var(--bg-primary) !important;
+    padding: 20px !important;
+}
+.auth-card {
+    width: min(400px, 100%) !important;
+    padding: 34px 28px 26px !important;
+    border-radius: 22px !important;
+    border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent) !important;
+    box-shadow: var(--osx-elev-3) !important;
+    animation: osxAuthIn .42s var(--osx-ease) both;
+}
+@keyframes osxAuthIn {
+    from { opacity: 0; transform: translateY(18px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+}
+.auth-card h2 {
+    font-size: 25px !important;
+    font-weight: 700 !important;
+    letter-spacing: -.4px;
+    margin-bottom: 22px !important;
+}
+
+/* Круглый логотип над заголовком (вставляется модулем 59-auth-polish) */
+.osx-auth-logo {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    color: #fff;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 70%, #ffffff), var(--accent));
+    box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 46%, transparent);
+    user-select: none;
+}
+.osx-auth-sub {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    margin: -12px 0 20px;
+    line-height: 1.4;
+}
+
+/* Плавающие подписи полей */
+.osx-fld { position: relative; margin-bottom: 12px; }
+.osx-fld input {
+    width: 100% !important;
+    height: 54px;
+    padding: 20px 46px 6px 15px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--border-color) !important;
+    background: transparent !important;
+    color: var(--text-primary) !important;
+    font-size: 16px !important; /* 16px — iOS не зумит при фокусе */
+    outline: none !important;
+    transition: border-color .16s var(--osx-ease), box-shadow .16s var(--osx-ease) !important;
+}
+.osx-fld input:focus {
+    border-color: var(--accent) !important;
+    box-shadow: var(--osx-ring) !important;
+}
+.osx-fld label {
+    position: absolute;
+    left: 16px;
+    top: 17px;
+    font-size: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: top .14s var(--osx-ease), font-size .14s var(--osx-ease), color .14s var(--osx-ease);
+}
+.osx-fld input:focus + label,
+.osx-fld input:not(:placeholder-shown) + label {
+    top: 7px;
+    font-size: 11.5px;
+    color: var(--accent);
+    font-weight: 600;
+}
+.osx-fld .osx-eye {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 50%;
+}
+.osx-fld .osx-eye:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+
+.auth-card button#loginBtn,
+.auth-card button#registerBtn {
+    height: 50px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    letter-spacing: .04em;
+    transition: transform .12s var(--osx-ease), box-shadow .16s var(--osx-ease), filter .16s var(--osx-ease) !important;
+}
+.auth-card button#loginBtn {
+    background: var(--accent) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 38%, transparent) !important;
+}
+.auth-card button#loginBtn:hover { filter: brightness(1.06); }
+.auth-card button#loginBtn:active { transform: scale(.98); }
+.auth-card button#registerBtn:hover { background: var(--bg-primary) !important; }
+.auth-card button:disabled { opacity: .6; cursor: default; transform: none !important; }
+
+/* ---------- 9. Модальные окна ---------- */
+.modal { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.modal-content {
+    border-radius: 18px !important;
+    border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent) !important;
+    box-shadow: var(--osx-elev-3) !important;
+    animation: osxModalIn .2s var(--osx-ease) both;
+}
+@keyframes osxModalIn {
+    from { opacity: 0; transform: scale(.96); }
+    to   { opacity: 1; transform: none; }
+}
+.small-btn {
+    border-radius: 10px !important;
+    transition: transform .12s var(--osx-ease), background .14s var(--osx-ease) !important;
+}
+.small-btn:active { transform: scale(.97); }
+
+/* ---------- 10. Анимации списка ---------- */
+@keyframes osxRowIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+}
+#chatsList.osx-list-enter > .chat-item {
+    animation: osxRowIn .34s var(--osx-ease) both;
+}
+#chatsList.osx-list-enter > .chat-item:nth-child(2) { animation-delay: .03s; }
+#chatsList.osx-list-enter > .chat-item:nth-child(3) { animation-delay: .06s; }
+#chatsList.osx-list-enter > .chat-item:nth-child(4) { animation-delay: .09s; }
+#chatsList.osx-list-enter > .chat-item:nth-child(5) { animation-delay: .12s; }
+#chatsList.osx-list-enter > .chat-item:nth-child(n+6) { animation-delay: .15s; }
+
+/* Индикатор онлайна: мягкая пульсация */
+@keyframes osxDotPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.16); }
+}
+.status-circle.online,
+.osx-dev-dot { animation: osxDotPulse 2.6s ease-in-out infinite; }
+
+/* ---------- 11. Доступность ---------- */
+:focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px !important;
+}
+button, [role="button"], .chat-item { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ============================================================
+   12. ОПЦИЯ: палитра референса 1:1 (графит + фиолетовый)
+   Включается классом на <body> или раскомментированием.
+   ============================================================ */
+/*
+body.osx-palette-typa { --accent:#8774e1; --accent-hover:#766ac8;
+  --tg-side:#212121; --tg-main:#0f0f0f; --tg-search:#2c2c2c; --tg-hover:#2c2c2c;
+  --tg-active:#766ac8; --tg-in:#212121; --tg-out:#766ac8; --tg-sub:#aaaaaa; --tg-link:#8774e1; }
+*/
