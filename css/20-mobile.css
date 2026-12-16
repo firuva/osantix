@@ -407,3 +407,9 @@
     .sidebar { width: 300px !important; min-width: 280px !important; }
     .chat-item { min-height: 66px !important; }
 }
+
+/* Подписи таб-бара: --tg-sub (#708499) на тёмном фоне давал 4.23 при 10.5px — мелко и бледно */
+@media (max-width: 900px) {
+    .osx-tabbar .osx-tab { color: #8b98a5; }
+    .osx-tabbar .osx-tab.active { color: var(--accent); }
+}
