@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="css/18-presence.css?v=20261216a">
 
     <!-- Новые слои (грузятся последними) -->
-    <link rel="stylesheet" href="css/19-typa-look.css?v=20261217c">
+    <link rel="stylesheet" href="css/19-typa-look.css?v=20261217d">
     <link rel="stylesheet" href="css/20-mobile.css?v=20261217a">
 </head>
 
@@ -291,15 +291,16 @@
     <div class="modal-content" style="text-align:center;">
         <button class="osx-x" type="button" onclick="document.getElementById('aboutModal').classList.remove('active')" aria-label="Закрыть" title="Закрыть">✕</button>
         <h2 style="justify-content:center;"><i class="fas fa-code"></i> Разработка</h2>
-        <div style="font-size:42px;margin:4px 0;">✦</div>
-        <div style="font-size:20px;font-weight:700;color:var(--text-primary);">OSANTIX</div>
-        <div style="color:var(--text-muted);font-size:13px;margin-bottom:4px;">Версия <span id="aboutVersion"></span></div>
-        <div style="color:var(--accent);font-weight:600;margin:10px 0;">by NatanOsant &amp; Eqwerik</div>
-        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;margin:14px 0;">
-            <a href="mailto:byeqweriq@gmail.com" class="small-btn" style="text-decoration:none;width:80%;background:var(--bg-tertiary);"><i class="fas fa-envelope"></i> byeqweriq@gmail.com</a>
-            <a href="mailto:mrosantium@gmail.com" class="small-btn" style="text-decoration:none;width:80%;background:var(--bg-tertiary);"><i class="fas fa-envelope"></i> mrosantium@gmail.com</a>
-            <a href="https://www.youtube.com/@eqwerik" target="_blank" rel="noopener" class="small-btn" style="text-decoration:none;width:80%;background:#ff0000;color:#fff;"><i class="fab fa-youtube"></i> YouTube — Eqwerik</a>
-            <a href="https://www.youtube.com/@осант" target="_blank" rel="noopener" class="small-btn" style="text-decoration:none;width:80%;background:#ff0000;color:#fff;"><i class="fab fa-youtube"></i> YouTube — NatanOsant</a>
+        <div class="osx-dev-egg">
+            <div class="osx-dev-logo">✦</div>
+            <div class="osx-dev-name">OSANTIX</div>
+            <div class="osx-dev-ver">Версия <span id="aboutVersion"></span></div>
+            <div class="osx-dev-by">by <b>NatanOsant</b></div>
+            <div class="osx-dev-links">
+                <a href="https://www.youtube.com/@осант" target="_blank" rel="noopener" class="osx-dev-link yt"><i class="fab fa-youtube"></i><span><b>YouTube</b><small>NatanOsant</small></span></a>
+                <a href="mailto:mrosantium@gmail.com" class="osx-dev-link mail"><i class="fas fa-envelope"></i><span><b>Почта</b><small>mrosantium@gmail.com</small></span></a>
+            </div>
+            <div class="osx-dev-egg-hint"><i class="fas fa-egg"></i> Пасхалка: ты нашёл секретное меню разработчика</div>
         </div>
         <div style="color:var(--text-muted);font-size:12px;line-height:1.5;border-top:1px solid var(--border-color);padding-top:10px;text-align:left;">
             <b>🔒 Приватно:</b> переписку видите только вы и собеседник.
