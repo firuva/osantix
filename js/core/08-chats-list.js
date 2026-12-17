@@ -75,11 +75,8 @@ function renderChatList() {
                         <span class="cn-ellip">${escapeHtml(chat.name)}</span>
                         <span class="chat-time">${formatTime(chat.updatedAt)}</span>
                         ${window.__unreadBadge(chat)}
-                        ${window.__pinBtnHtml(chat.pid, __isP(chat.pid))}
-                        ${window.__archBtnHtml(chat.pid, __isA(chat.pid))}
-                        ${window.__foldBtnHtml(chat.pid)}
                         ${window.__muteIndicator(chat.pid)}
-                        ${window.__muteBtnHtml(chat.pid, window.__isMuted(chat.pid))}
+                        <button class="chat-more-btn" data-more="${chat.pid}" title="Ещё" aria-label="Действия с чатом"><i class="fas fa-ellipsis-v"></i></button>
                     </div>
                     <div class="chat-last-message">${escapeHtml(chat.lastMessage.substring(0, 50))}</div>
                     <div class="chat-status-text">${chat.online ? 'В сети' : osxLastSeenText(chat.lastSeen)}</div>
@@ -130,6 +127,8 @@ function __bindChatListDelegation() {
         }
         const fold = e.target.closest('.chat-fold-btn');
         if (fold) { e.stopPropagation(); if (window.__openFolderPicker) window.__openFolderPicker(fold.dataset.fold); return; }
+        const more = e.target.closest('.chat-more-btn');
+        if (more) { e.stopPropagation(); window.__openChatRowMenu(more.dataset.more, more); return; }
         const item = e.target.closest('.chat-item[data-chat-id]');
         if (item) {
             const pid = item.dataset.chatId;
@@ -214,3 +213,52 @@ async function loadProfileUI(uid) {
     }
     hideLoadingScreen();
 }
+
+/* ===== Меню «⋮» у строки чата (вместо отдельных кнопок) ===== */
+window.__openChatRowMenu = function (pid, anchor) {
+    if (!pid || !currentUser) return;
+    var old = document.getElementById('osxChatRowMenu');
+    if (old) old.remove();
+
+    var lsArr = function (key) { try { return JSON.parse(localStorage.getItem(key + currentUser.uid) || '[]'); } catch (e) { return []; } };
+    var lsSet = function (key, arr) { try { localStorage.setItem(key + currentUser.uid, JSON.stringify(arr)); } catch (e) {} };
+    var isP = lsArr('osantix_pinned_').indexOf(pid) >= 0;
+    var isA = lsArr('osantix_archived_').indexOf(pid) >= 0;
+    var isM = lsArr('osantix_muted_').indexOf(pid) >= 0;
+
+    var actions = [
+        { ic: 'fa-thumbtack', label: isP ? 'Открепить' : 'Закрепить', run: function () { var a = lsArr('osantix_pinned_'); var i = a.indexOf(pid); if (i >= 0) a.splice(i, 1); else a.unshift(pid); lsSet('osantix_pinned_', a); } },
+        { ic: 'fa-box-archive', label: isA ? 'Вернуть из архива' : 'В архив', run: function () { var a = lsArr('osantix_archived_'); var i = a.indexOf(pid); if (i >= 0) a.splice(i, 1); else a.push(pid); lsSet('osantix_archived_', a); } },
+        { ic: 'fa-folder-open', label: 'В папку…', run: function () { if (window.__openFolderPicker) window.__openFolderPicker(pid); } },
+        { ic: isM ? 'fa-bell' : 'fa-bell-slash', label: isM ? 'Включить звук' : 'Без звука', run: function () { var a = lsArr('osantix_muted_'); var i = a.indexOf(pid); if (i >= 0) a.splice(i, 1); else a.push(pid); lsSet('osantix_muted_', a); } }
+    ];
+
+    var menu = document.createElement('div');
+    menu.id = 'osxChatRowMenu';
+    menu.className = 'osx-ctx-menu osx-chat-row-menu';
+    menu.innerHTML = actions.map(function (a, i) {
+        return '<button type="button" data-i="' + i + '"><span class="ic"><i class="fas ' + a.ic + '"></i></span>' + escapeHtml(a.label) + '</button>';
+    }).join('');
+
+    menu.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-i]');
+        if (!b) return;
+        try { actions[+b.dataset.i].run(); } catch (err) { console.warn('row menu', err); }
+        menu.remove();
+        renderChatList();
+    });
+
+    document.body.appendChild(menu);
+    var r = anchor.getBoundingClientRect();
+    var mw = menu.offsetWidth, mh = menu.offsetHeight;
+    var left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+    var top = r.bottom + 6;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+    menu.style.left = Math.max(8, left) + 'px';
+    menu.style.top = top + 'px';
+
+    setTimeout(function () {
+        var close = function (ev) { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('click', close); } };
+        document.addEventListener('click', close);
+    }, 0);
+};

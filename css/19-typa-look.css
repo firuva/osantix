@@ -866,3 +866,31 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
     border: 2px solid var(--bg-secondary, #17212b);
     box-sizing: border-box;
 }
+
+/* ============================================================
+   24. СТРОКА ЧАТА: троеточие вместо ряда кнопок
+   ============================================================ */
+.chat-item .chat-more-btn {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-muted, #708499);
+    font-size: 12px;
+    cursor: pointer;
+    opacity: .55;
+    transition: opacity .14s ease, background .14s ease;
+}
+.chat-item:hover .chat-more-btn { opacity: 1; }
+.chat-item .chat-more-btn:hover { background: var(--tg-hover, rgba(127, 127, 127, .16)); color: var(--text-primary); }
+@media (max-width: 900px) {
+    /* на телефоне hover нет — троеточие всегда видно */
+    .chat-item .chat-more-btn { opacity: .9; width: 32px; height: 32px; font-size: 13px; }
+}
+.osx-chat-row-menu { min-width: 200px !important; }
