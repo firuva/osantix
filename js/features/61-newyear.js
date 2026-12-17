@@ -1,7 +1,9 @@
 /* OSANTIX · Новогоднее оформление (системно)
    Включается само в праздничный сезон: весь декабрь и до 14 января.
-   После сезона ничего не создаёт. Выключить в сезон можно так:
-   localStorage.setItem('osx_newyear', '0'). */
+   Снег управляется полем Firestore appConfig/maintenance → snowUpd (boolean):
+   true  — снег идёт,  false — только гирлянда и праздничные акценты.
+   Если поле недоступно, снег идёт в сезон по умолчанию.
+   Выключить всё в сезон: localStorage.setItem('osx_newyear', '0'). */
 (function () {
     'use strict';
     try {
@@ -22,12 +24,12 @@
             garland.setAttribute('aria-hidden', 'true');
             document.body.appendChild(garland);
 
-            // Снег: немного флаконов, чтобы не жечь батарею на телефоне
+            // Снежинки поверх интерфейса: фон остаётся, снег лежит сверху.
             var snow = document.createElement('div');
             snow.id = 'osxSnow';
             snow.className = 'osx-snow';
             snow.setAttribute('aria-hidden', 'true');
-            var count = window.innerWidth < 900 ? 18 : 34;
+            var count = window.innerWidth < 900 ? 22 : 40;
             var flakes = ['❄', '❅', '❆', '·', '•', '❄'];
             var html = '';
             for (var i = 0; i < count; i++) {
@@ -46,5 +48,24 @@
 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
         else build();
+
+        // SnowUpd: снег вкл/выкл по булеву полю. Пока грузится/ошибка - снег по умолчанию.
+        function applySnow(on) {
+            document.documentElement.classList.toggle('osx-no-snow', on === false);
+        }
+        applySnow(true);
+        function readSnowUpd() {
+            try {
+                if (typeof firebase === 'undefined' || !firebase.firestore) return;
+                var db = firebase.firestore();
+                db.collection('appConfig').doc('maintenance').get().then(function (snap) {
+                    if (!snap || !snap.exists) return;
+                    var v = (snap.data() || {}).snowUpd;
+                    if (typeof v === 'boolean') applySnow(v);
+                }).catch(function () { /* нет доступа - снег по умолчанию */ });
+            } catch (e) { /* no-op */ }
+        }
+        if (document.readyState === 'complete') readSnowUpd();
+        else window.addEventListener('load', readSnowUpd);
     } catch (e) { /* оформление не должно ломать приложение */ }
 })();

@@ -41,10 +41,13 @@
 .osx-snow {
     position: fixed;
     inset: 0;
-    z-index: 3;
+    /* Поверх интерфейса: снежинки лежат на фоне, но видны и над панелями.
+       Ниже модалок (2000) и меню (9999), чтобы не перекрывать диалоги. */
+    z-index: 1800;
     pointer-events: none;
     overflow: hidden;
 }
+html.osx-no-snow .osx-snow { display: none; }
 .osx-snow i {
     position: absolute;
     top: -16px;
