@@ -848,3 +848,21 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
 }
 .osx-ctx-menu button:active { background: var(--bg-tertiary); }
 .osx-ctx-menu .ic { width: 20px !important; font-size: 14px !important; }
+
+/* ============================================================
+   23. У АВАТАРКИ В ШАПКЕ ЧАТА НЕТ ЗЕЛЁНОЙ ТОЧКИ
+   Присутствие показывает только значок устройства (📱/💻).
+   Правило перекрывает старую точку из 14-го слоя при любом классе.
+   ============================================================ */
+#chatHeaderAvatarWrapper::after,
+#chatHeaderAvatarWrapper.tg-online::after {
+    content: none !important;
+    display: none !important;
+}
+#chatHeaderDevBadge .osx-dev-badge {
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    border: 2px solid var(--bg-secondary, #17212b);
+    box-sizing: border-box;
+}
