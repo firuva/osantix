@@ -80,6 +80,7 @@ auth.onAuthStateChanged(async user => {
         if (messagesUnsubscribe) messagesUnsubscribe();
         if (chatsUnsubscribe) chatsUnsubscribe();
         if (friendRequestsListener) friendRequestsListener();
+        if (window.__peerPresenceUnsubs) { Object.keys(window.__peerPresenceUnsubs).forEach(function (k) { try { window.__peerPresenceUnsubs[k](); } catch (e) {} delete window.__peerPresenceUnsubs[k]; }); }
         if (chatDocUnsub) { chatDocUnsub(); chatDocUnsub = null; }
         if (peerDocUnsub) { peerDocUnsub(); peerDocUnsub = null; }
         if (presenceInterval) { clearInterval(presenceInterval); presenceInterval = null; }

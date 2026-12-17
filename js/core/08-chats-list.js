@@ -45,13 +45,14 @@ function loadChats() {
         window.__chatsCache = chats;
         if (currentChatWith && window.__markChatSeen) window.__markChatSeen(currentChatWith);
         renderChatList();
+        watchPeerPresence(rows.map(r => r.pid));
     });
-    // Раз в 30 секунд обновляем статусы «в сети / был в сети» по уже загруженным данным
-    // (никаких новых чтений из базы): окно онлайна истекает само.
+    // Раз в 15 секунд пересчитываем статусы по закешированным данным
+    // (окно онлайна истекает само; новых чтений нет).
     if (!window.__osxChatsPresenceTimer) {
         window.__osxChatsPresenceTimer = setInterval(function () {
             try { if (currentUser) renderChatList(); } catch (e) {}
-        }, 30000);
+        }, 15000);
     }
 }
 
@@ -277,3 +278,34 @@ window.__openChatRowMenu = function (pid, anchor) {
         document.addEventListener('click', close);
     }, 0);
 };
+
+/* ===== Живое присутствие собеседников в списке чатов =====
+   Слушаем документы users/{peer} и обновляем кэш + строку сразу,
+   как только собеседник зашёл/вышел (иначе «В сети» застывало). */
+window.__peerPresenceUnsubs = window.__peerPresenceUnsubs || {};
+function watchPeerPresence(pids) {
+    if (!currentUser) return;
+    var unsubs = window.__peerPresenceUnsubs;
+    pids.forEach(function (pid) {
+        if (!pid || unsubs[pid]) return;
+        try {
+            unsubs[pid] = db.collection('users').doc(pid).onSnapshot(function (doc) {
+                if (!doc.exists) return;
+                var data = doc.data() || {};
+                window.__uDocCache = window.__uDocCache || {};
+                window.__uDocCache[pid] = { data: data, t: Date.now() };
+                var cached = window.__chatsCache || [];
+                for (var i = 0; i < cached.length; i++) {
+                    if (cached[i].pid === pid) {
+                        cached[i].presence = { online: data.online, lastSeen: data.lastSeen || null };
+                        cached[i].device = data.device || null;
+                        cached[i].showDevice = data.showDevice !== false;
+                        cached[i].lastSeen = data.lastSeen && data.lastSeen.toDate ? data.lastSeen.toDate() : null;
+                        cached[i].online = isUserOnline(data);
+                    }
+                }
+                renderChatList();
+            }, function () { /* нет прав/сети - тихо */ });
+        } catch (e) { /* no-op */ }
+    });
+}
