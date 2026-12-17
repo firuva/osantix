@@ -350,6 +350,10 @@ html[data-theme="light"] .osx-sticky-date .osd-pill {
     font-weight: 700 !important;
     letter-spacing: -.4px;
     margin-bottom: 22px !important;
+    /* 10-й слой делал текст прозрачным ради градиента: при сбое рендера заголовок невидим */
+    color: var(--text-primary) !important;
+    -webkit-text-fill-color: currentColor !important;
+    background: none !important;
 }
 
 /* Круглый логотип над заголовком (вставляется модулем 59-auth-polish) */
