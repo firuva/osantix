@@ -414,3 +414,8 @@
     .osx-tabbar .osx-tab { color: #8b98a5; }
     .osx-tabbar .osx-tab.active { color: var(--accent); }
 }
+
+/* Страховка: вне мобильной ширины панели не существует в раскладке */
+@media (min-width: 901px) {
+    .osx-tabbar { display: none !important; }
+}
