@@ -18,7 +18,14 @@
     var src = img && img.getAttribute('src');
     if(src){ da.src=src; da.style.display='block'; if(fb) fb.style.display='none'; }
     else if(fb){ fb.style.display='flex'; da.style.display='none'; }
-    var nm=$('displayNameText'); $('tgDName').textContent = (nm&&nm.textContent&&nm.textContent!=='\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...')? nm.textContent : 'OSANTIX';
+    var nm=$('displayNameText');
+    var nmEl=$('tgDName');
+    if (nmEl) {
+        // Меняем только текст ника: textContent= стёр бы вложенный префикс-бейдж.
+        var nameText = (nm&&nm.textContent&&nm.textContent!=='\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...')? nm.textContent : 'OSANTIX';
+        var tn=null; for(var ni=0;ni<nmEl.childNodes.length;ni++){ if(nmEl.childNodes[ni].nodeType===3 && nmEl.childNodes[ni].nodeValue.trim()){ tn=nmEl.childNodes[ni]; break; } }
+        if (tn) tn.nodeValue = nameText; else nmEl.insertBefore(document.createTextNode(nameText), nmEl.firstChild);
+    }
     try{
       var __dh=da.parentNode; var __db=$('tgDrawerDevBadge');
       if(!__db && __dh){ __db=document.createElement('span'); __db.id='tgDrawerDevBadge'; __dh.appendChild(__db); }
