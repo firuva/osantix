@@ -50,9 +50,10 @@
     head.appendChild(av); head.appendChild(fb);
     var nm=ce('div','tg-dname'); nm.id='tgDName'; nm.textContent='OSANTIX';
     var un=ce('div','tg-duser'); un.id='tgDUser'; un.textContent='';
-    head.appendChild(nm); head.appendChild(un);
+    // Префикс-галочка сразу после ника, до @username
     var ttl=ce('div','tg-dtitle','<span id="tgDPrefixIcon"></span><span id="tgDPrefixText"></span>');
-    head.appendChild(ttl);
+    nm.appendChild(ttl);
+    head.appendChild(nm); head.appendChild(un);
     dr.appendChild(head);
     // list
     var list=ce('div','tg-dlist');

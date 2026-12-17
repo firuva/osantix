@@ -1023,3 +1023,19 @@ html[data-theme="light"] .osx-dev-egg { background: radial-gradient(circle at 50
     vertical-align: middle;
 }
 .profile-name-row .custom-prefix { flex: 0 0 auto; }
+
+/* Префикс в шторке: в строке с ником, а не отдельным блоком ниже @username */
+#tgDrawer .tg-dname {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    min-width: 0;
+}
+#tgDrawer .tg-dname .tg-dtitle {
+    margin-top: 0;
+    display: inline-flex;
+    min-width: 0;
+    flex: 0 1 auto;
+}
+#tgDrawer .tg-dname .tg-dtitle #tgDPrefixIcon { display: inline-flex; }
