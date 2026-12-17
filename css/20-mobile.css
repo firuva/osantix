@@ -164,6 +164,8 @@
     .chat-header #clearChatBtn,
     .chat-header #osxWallBtn,
     .chat-header #chatSearchBtn { display: none !important; }
+    /* «⋮» — единственное меню шапки, его прятать нельзя (правило из 16-го слоя устарело) */
+    .chat-header #osxMoreBtn { display: inline-flex !important; align-items: center; justify-content: center; }
     /* «Крестик» закрытия на телефоне — это «назад» */
     #closeChatBtn { order: -1; }
 

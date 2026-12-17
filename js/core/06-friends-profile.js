@@ -201,6 +201,7 @@ async function showUserProfile(uid) {
             <div class="osx-vp-banner" style="${bnr}"></div>
             <div class="osx-vp-ava-wrap">
                 <img class="osx-vp-ava" src="${escapeAttr(avaSrc)}" alt="" decoding="async" onerror="this.onerror=null;this.src='https://placehold.co/96x96/5865f2/white?text=U'">
+                <span class="osx-vp-dot ${onln ? 'on' : ''}" title="${onln ? 'В сети' : 'Не в сети'}"></span>
                 ${osxDevBadge(uData)}
             </div>
             <div class="osx-vp-main">

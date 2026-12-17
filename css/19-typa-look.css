@@ -807,3 +807,26 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
 @media (min-width: 601px) {
     #viewProfileModal .modal-content { margin: auto; }
 }
+
+/* ============================================================
+   21. МЕНЮ «⋮» В ШАПКЕ ЧАТА: аккуратная карточка на всех устройствах
+   ============================================================ */
+.osx-more-menu {
+    min-width: 224px !important;
+    padding: 6px !important;
+    border-radius: 14px !important;
+    box-shadow: var(--osx-elev-3) !important;
+    border: 1px solid var(--border-color) !important;
+}
+.osx-more-menu .osx-more-item {
+    min-height: 44px;
+    font-size: 14.5px !important;
+    border-radius: 10px !important;
+}
+.osx-more-menu .osx-more-item i { width: 20px !important; font-size: 14px !important; }
+.osx-more-menu .osx-more-item:active { background: var(--bg-tertiary); }
+@keyframes osxMorePop {
+    from { opacity: 0; transform: translateY(-6px) scale(.98); }
+    to   { opacity: 1; transform: none; }
+}
+.osx-more-menu.show { animation: osxMorePop .14s cubic-bezier(.2, .9, .3, 1); }
