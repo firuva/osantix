@@ -1,0 +1,36 @@
+PROPRIETARY LICENSE — OSANTIX
+Copyright (c) 2026 NatanOsant. All rights reserved.
+
+The source code, design, styling, graphics and all other contents of this
+project (the "Software") are the exclusive property of NatanOsant, the author.
+
+1. PERMITTED USE
+   You may view the Software and use the official deployment at
+   https://firuva.github.io/osantix/ for personal, non-commercial purposes.
+
+2. RESTRICTED USE
+   You may NOT copy, clone, fork, redistribute, publish, sell, sublicense,
+   modify or create derivative works from the Software, in whole or in part,
+   without the prior written permission of the author.
+
+3. ATTRIBUTION IS MANDATORY
+   Any permitted reuse must keep this notice, the author's name
+   "NatanOsant" and a visible link to the original project. Using the
+   Software (or any substantial part of it, including its design and code)
+   WITHOUT clearly crediting NatanOsant as the author is strictly prohibited.
+
+4. ENFORCEMENT
+   Using, hosting or distributing this Software without the required
+   attribution is a violation of this license. The author reserves the right
+   to demand that the violating project be taken down (including DMCA /
+   hosting abuse reports), and to pursue any other legal remedies available.
+
+5. NO WARRANTY
+   The Software is provided "as is", without warranty of any kind. The author
+   is not liable for any damages arising from its use.
+
+6. THIRD-PARTY COMPONENTS
+   The Software loads third-party libraries (e.g. Firebase SDK, Font Awesome)
+   under their own licenses; those remain governed by their respective terms.
+
+For permission requests, contact: mrosantium@gmail.com
