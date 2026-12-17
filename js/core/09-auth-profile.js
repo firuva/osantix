@@ -14,8 +14,14 @@ auth.onAuthStateChanged(async user => {
         }
         
         const userRef = db.collection('users').doc(user.uid);
-        const docSnap = await userRef.get();
-        if (!docSnap.exists) {
+        // Не держим загрузочный экран, если база тормозит или недоступна:
+        // по таймауту показываем интерфейс, данные догрузятся позже.
+        const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+        const docSnap = await withTimeout(userRef.get(), 8000);
+        if (!docSnap) {
+            // База не ответила вовремя: интерфейс показываем, профиль догрузится в loadProfileUI.
+            hideLoadingScreen();
+        } else if (!docSnap.exists) {
             let uname = user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
             if (uname.length < 2) uname = 'user' + Math.random().toString(36).substr(2, 4);
             await userRef.set({
@@ -33,7 +39,7 @@ auth.onAuthStateChanged(async user => {
                 showDevice: osxShowDevice()
             });
         } else {
-            await userRef.update(osxPresenceFields());
+            await withTimeout(userRef.update(osxPresenceFields()), 5000);
         }
 
         try { await initE2EE(user.uid); } catch (e) { console.warn('E2EE init:', e); }
