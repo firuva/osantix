@@ -753,19 +753,23 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
     object-fit: cover;
     box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
 }
-/* Точка присутствия поверх аватарки */
-#viewProfileModal .osx-vp-dot {
-    right: 4px !important;
-    bottom: 6px !important;
+/* Присутствие в профиле: один значок устройства (📱/💻), как в шапке чата.
+   Зелёная точка убрана: она дублировала бейдж и горела у офлайн-людей. */
+#viewProfileModal .osx-vp-dot { display: none !important; }
+#viewProfileModal .osx-dev-badge {
+    right: 2px !important;
+    bottom: 4px !important;
+    z-index: 3;
     width: 20px !important;
     height: 20px !important;
-    border-radius: 50% !important;
-    background: #8b98a5 !important;
-    border: 3px solid var(--bg-secondary) !important;
+    font-size: 12px !important;
+    border: 2px solid var(--bg-secondary) !important;
     box-sizing: border-box;
 }
-#viewProfileModal .osx-vp-dot.on { background: #2cc65e !important; }
-#viewProfileModal .osx-dev-badge { right: 0 !important; bottom: 2px !important; z-index: 3; }
+/* Старое кольцо вокруг аватарки профиля убираем: оно выглядело как второй индикатор */
+#viewProfileContent img:first-of-type {
+    box-shadow: none !important;
+}
 
 #viewProfileModal .osx-vp-main { padding: 10px 20px 18px !important; }
 #viewProfileModal .osx-vp-name { font-size: 20px !important; font-weight: 700 !important; }
@@ -894,3 +898,19 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
     .chat-item .chat-more-btn { opacity: .9; width: 32px; height: 32px; font-size: 13px; }
 }
 .osx-chat-row-menu { min-width: 200px !important; }
+
+
+/* ============================================================
+   25. ЗНАЧОК УСТРОЙСТВА В СТРОКЕ СПИСКА ЧАТОВ
+   Такой же, как в шапке чата: 📱 телефон / 💻 компьютер.
+   Обёртка не обрезает значок, он чуть крупнее и с каймой.
+   ============================================================ */
+.chat-item .chat-ava-wrap { overflow: visible !important; }
+.chat-item .osx-dev-badge {
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    border: 2px solid var(--tg-side, var(--bg-secondary, #17212b));
+    box-sizing: border-box;
+    z-index: 3;
+}
