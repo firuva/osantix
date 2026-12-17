@@ -1,13 +1,12 @@
-/* OSANTIX · Зелёная точка онлайн, авто-рост ввода, Ctrl+Shift+D
+/* OSANTIX · Авто-рост ввода, Ctrl+Shift+D
    Фича-модуль (блок патча). */
 (function(){
   function $(id){ return document.getElementById(id); }
-  // Показываем зелёную точку, когда открыт диалог (визуально, как в Telegram)
+  // Зелёная точка у аватарки в шапке убрана: присутствие показывают
+  // значок устройства (📱/💻) через osxDevBadge, как в списке чатов.
   function tickPresence(){
     var w=$('chatHeaderAvatarWrapper'); if(!w) return;
-    var img=$('chatHeaderAvatar');
-    var has = img && img.getAttribute('src');
-    w.classList.toggle('tg-online', !!has);
+    if(w.classList.contains('tg-online')) w.classList.remove('tg-online');
   }
   // Авто-рост поля ввода (мягко, не ломая существующее)
   function autoGrow(){
