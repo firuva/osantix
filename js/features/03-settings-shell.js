@@ -63,8 +63,7 @@
       var nb=el('button','small-btn','\uD83D\uDD14 \u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0438\u044f'); nb.onclick=function(){ try{ if(window.requestNotificationPermission) window.requestNotificationPermission(); else { var x=$('notifBtn'); if(x) x.click(); } }catch(e){} setTimeout(function(){ info.textContent=pmsg(); },800); };
       ng.appendChild(nb); nt.appendChild(ng);
     }
-    var pp=panelFor('profile');
-    if(!pp.querySelector('.osx-prof-grp')){ var pg=el('div','form-group osx-prof-grp','<label>\u041f\u0440\u043e\u0444\u0438\u043b\u044c</label><div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">\u0418\u043c\u044f, @username, \u0430\u0432\u0430\u0442\u0430\u0440, \u0431\u0430\u043d\u043d\u0435\u0440 \u0438 \u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435.</div>'); var pb=el('button','small-btn','\u270F\uFE0F \u0420\u0435\u0434\u0430\u043a\u0442\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c'); pb.onclick=function(){ closeSet(); var e=$('editProfileBtn'); if(e) e.click(); }; pg.appendChild(pb); pp.appendChild(pg); }
+    // Категория «Профиль» убрана: редактирование уже открывается кликом по плитке профиля в шапке настроек.
     var ac=panelFor('account');
     if(!ac.querySelector('.osx-acc-grp')){ var em=''; try{ em=(firebase.auth().currentUser||{}).email||''; }catch(e){} var ag=el('div','form-group osx-acc-grp','<label>\u0410\u043a\u043a\u0430\u0443\u043d\u0442</label>'+(em?'<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">'+em+'</div>':'')); var lb=el('button','small-btn','\uD83D\uDEaA \u0412\u044b\u0439\u0442\u0438 \u0438\u0437 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430'); lb.style.background='#d83c3e'; lb.style.color='#fff'; lb.onclick=function(){ var e=$('logoutBtn'); if(e) e.click(); }; ag.appendChild(lb); ac.appendChild(ag); }
     var sp=panelFor('sessions');
