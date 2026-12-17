@@ -627,3 +627,45 @@ html[data-theme="light"] .messages-container .message.own * { color: #000 !impor
 html[data-theme="light"] .messages-container .message .message-meta,
 html[data-theme="light"] .messages-container .message .message-meta * { color: #707579 !important; }
 html[data-theme="light"] .read-tick.seen { color: #4fae4e !important; }
+
+/* ============================================================
+   17. КОНТРАСТ: элементы ниже WCAG AA (аудит UI-теста)
+   ============================================================ */
+
+/* Пустая панель: #aab6c2 был захардкожен и не подходил ни светлой, ни тёмной теме */
+:root:not([data-theme]) #emptyChatPlaceholder .tg-empty-text,
+html[data-theme="dark"] #emptyChatPlaceholder .tg-empty-text,
+html[data-theme="high-contrast"] #emptyChatPlaceholder .tg-empty-text {
+    color: #d3dbe2 !important;
+}
+html[data-theme="light"] #emptyChatPlaceholder .tg-empty-text {
+    color: #3c4a55 !important;
+}
+
+/* Вторичный текст: --tg-sub давал 4.23 в тёмной теме */
+:root:not([data-theme]),
+html[data-theme="dark"] {
+    --tg-sub: #8b98a5;
+}
+.chat-last-message, .chat-status-text, #headerStatusText, .tg-dfoot {
+    color: var(--tg-sub) !important;
+}
+
+/* Таб-бар: неактивные подписи 4.38 -> ~5.5 */
+.osx-tabbar .osx-tab { color: #8b98a5; }
+html[data-theme="light"] .osx-tabbar .osx-tab { color: #5a656e; }
+html[data-theme="high-contrast"] .osx-tabbar .osx-tab { color: #ffcc66; }
+
+/* Бейдж «группа»: белый на акценте = 3.72 / 1.91 */
+.group-badge {
+    background: color-mix(in srgb, var(--accent) 26%, var(--bg-secondary)) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Активная вкладка настроек: белый на акценте */
+.osx-set-nav button.active,
+html[data-theme="high-contrast"] .osx-set-nav button.active,
+html[data-theme="light"] .osx-set-nav button.active {
+    background: color-mix(in srgb, var(--accent) 28%, var(--bg-secondary)) !important;
+    color: var(--text-primary) !important;
+}
