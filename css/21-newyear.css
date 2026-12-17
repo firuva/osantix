@@ -1,0 +1,108 @@
+/* ============================================================
+   OSANTIX · Слой 21 — Новогоднее оформление
+   Включается автоматически в сезон (декабрь — середина января)
+   классом html.osx-newyear (ставит js/features/61-newyear.js).
+   Всё декоративное: pointer-events:none, не мешает работе.
+   ============================================================ */
+
+/* ---------- 1. Гирлянда вверху экрана ---------- */
+.osx-garland {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 18px;
+    z-index: 9998;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 10px 9px, #ff5757 3px, transparent 3.6px),
+        radial-gradient(circle at 34px 9px, #ffd166 3px, transparent 3.6px),
+        radial-gradient(circle at 58px 9px, #5fd068 3px, transparent 3.6px),
+        radial-gradient(circle at 82px 9px, #6ab7ff 3px, transparent 3.6px);
+    background-size: 96px 18px;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 0 6px rgba(255, 209, 102, .45));
+    animation: osxGarlandTwinkle 3.2s ease-in-out infinite;
+}
+.osx-garland::before {
+    content: '';
+    position: absolute;
+    top: 3px; left: 0; right: 0;
+    height: 6px;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 8px, rgba(255,255,255,.28) 8px 12px, transparent 12px 24px),
+        linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.02));
+    border-radius: 0 0 6px 6px;
+}
+@keyframes osxGarlandTwinkle {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .72; }
+}
+
+/* ---------- 2. Снег ---------- */
+.osx-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+}
+.osx-snow i {
+    position: absolute;
+    top: -16px;
+    color: #eaf4ff;
+    font-style: normal;
+    line-height: 1;
+    animation-name: osxSnowFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+html[data-theme="light"] .osx-snow i { color: #7fa8d4; }
+@keyframes osxSnowFall {
+    from { transform: translate3d(0, -16px, 0) rotate(0deg); }
+    to   { transform: translate3d(24px, 105vh, 0) rotate(240deg); }
+}
+
+/* ---------- 3. Праздничные акценты ---------- */
+html.osx-newyear .auth-card h2::after {
+    content: '🎄 С Новым годом! 🎁';
+    display: block;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    -webkit-text-fill-color: currentColor;
+}
+html.osx-newyear #emptyChatPlaceholder .tg-empty-inner::after {
+    content: '🎄 С Новым годом!';
+    display: block;
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+/* Бейдж непрочитанного в праздник — как ёлочный шар */
+html.osx-newyear .chat-unread-badge {
+    background: radial-gradient(circle at 32% 28%, #ff8a80, #d5353a 60%, #a01f24) !important;
+    box-shadow: 0 0 8px rgba(213, 53, 58, .6), inset 0 -2px 3px rgba(0,0,0,.25) !important;
+}
+/* Гирлянда вокруг логотипа на входе */
+html.osx-newyear .osx-auth-logo {
+    background: linear-gradient(135deg, #d5353a, #2f8f46) !important;
+    box-shadow: 0 8px 26px rgba(47, 143, 70, .45) !important;
+}
+/* Полоска-«ёлка» под шапкой списка чатов */
+html.osx-newyear .tabs#mainTabs {
+    border-bottom: 2px solid rgba(47, 143, 70, .55) !important;
+}
+
+/* Высокий контраст: снег приглушаем, гирлянду оставляем статичной */
+html[data-theme="high-contrast"].osx-newyear .osx-snow { display: none; }
+html[data-theme="high-contrast"].osx-newyear .osx-garland { animation: none; filter: none; }
+
+/* Уважаем «уменьшить движение» */
+@media (prefers-reduced-motion: reduce) {
+    html.osx-newyear .osx-snow { display: none; }
+    html.osx-newyear .osx-garland { animation: none; }
+}

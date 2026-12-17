@@ -5,8 +5,8 @@
    - Firebase и прочие чужие домены не кэшируются. */
 'use strict';
 
-var CACHE = 'osantix-v3';
-var SHELL = ['./', './index.html', './404.html', './manifest.json', './icon.svg'];
+var CACHE = 'osantix-v4';
+var SHELL = ['./', './index.html', './404.html', './manifest.json', './icon.svg', './css/21-newyear.css', './js/features/61-newyear.js'];
 
 self.addEventListener('install', function (e) {
     self.skipWaiting();
