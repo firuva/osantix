@@ -1045,3 +1045,18 @@ html[data-theme="light"] .osx-dev-egg { background: radial-gradient(circle at 50
     flex: 0 1 auto;
 }
 #tgDrawer .tg-dname .tg-dtitle #tgDPrefixIcon { display: inline-flex; }
+
+/* ============================================================
+   29. АНИМАЦИЯ: только у нового сообщения
+   Лента перерисовывается целиком (галочка прочтения, новое сообщение),
+   поэтому анимируем ТОЛЬКО последний пузырь, а не всю ленту заново.
+   ============================================================ */
+.messages-container .message { animation: none !important; }
+.messages-container .message:last-child { animation: osxMsgPop .18s ease-out both !important; }
+@keyframes osxMsgPop {
+    from { opacity: .35; transform: translateY(4px); }
+    to   { opacity: 1;   transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .messages-container .message:last-child { animation: none !important; }
+}
