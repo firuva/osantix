@@ -35,6 +35,9 @@ function loadChats() {
                 updatedAt: row.updatedAt,
                 device: uData.device || null,
                 showDevice: uData.showDevice !== false,
+                // Сырые данные присутствия: статус пересчитывается при каждой перерисовке,
+                // иначе «В сети» застывает, пока не придёт новое сообщение.
+                presence: { online: uData.online, lastSeen: uData.lastSeen || null },
                 online: isUserOnline(uData),
                 lastSeen: uData.lastSeen?.toDate?.() || null
             };
@@ -43,6 +46,13 @@ function loadChats() {
         if (currentChatWith && window.__markChatSeen) window.__markChatSeen(currentChatWith);
         renderChatList();
     });
+    // Раз в 30 секунд обновляем статусы «в сети / был в сети» по уже загруженным данным
+    // (никаких новых чтений из базы): окно онлайна истекает само.
+    if (!window.__osxChatsPresenceTimer) {
+        window.__osxChatsPresenceTimer = setInterval(function () {
+            try { if (currentUser) renderChatList(); } catch (e) {}
+        }, 30000);
+    }
 }
 
 function renderChatList() {
@@ -79,7 +89,12 @@ function renderChatList() {
                         <button class="chat-more-btn" data-more="${chat.pid}" title="Ещё" aria-label="Действия с чатом"><i class="fas fa-ellipsis-v"></i></button>
                     </div>
                     <div class="chat-last-message">${escapeHtml(chat.lastMessage.substring(0, 50))}</div>
-                    <div class="chat-status-text">${chat.online ? 'В сети' : osxLastSeenText(chat.lastSeen)}</div>
+                    <div class="chat-status-text">${(() => {
+                        // Пересчитываем на лету: «В сети» гаснет через 2 минуты без обновлений
+                        const p = chat.presence || {};
+                        const fresh = isUserOnline({ online: p.online, lastSeen: p.lastSeen });
+                        return fresh ? 'В сети' : osxLastSeenText(chat.lastSeen);
+                    })()}</div>
                 </div>
             </div>
         `).join('');
