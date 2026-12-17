@@ -172,7 +172,13 @@
       return;
     }
     var span=document.createElement('span'); span.className='osx-badges'; span.innerHTML=badgeHtml(f);
-    if(span.innerHTML){ if(beforeEl && beforeEl.parentNode===nameEl) nameEl.insertBefore(span, beforeEl); else nameEl.appendChild(span); }
+    if(span.innerHTML){
+      // Бейджи и префикс идут СРАЗУ после ника, до статус-кружка.
+      var statusEl=nameEl.querySelector('#profileStatusCircle');
+      var cp=nameEl.querySelector('#profileCustomPrefix');
+      var before=cp || statusEl || beforeEl;
+      if(before && before.parentNode===nameEl) nameEl.insertBefore(span, before); else nameEl.appendChild(span);
+    }
   }
   function scanAll(){
     try {

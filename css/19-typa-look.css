@@ -1000,3 +1000,26 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
     opacity: .9;
 }
 html[data-theme="light"] .osx-dev-egg { background: radial-gradient(circle at 50% 0%, rgba(51, 144, 236, .14), transparent 65%), #f4f4f5; }
+
+/* ============================================================
+   28. НИК + БЕЙДЖИ В САЙДБАРЕ: ник до 20 символов, галочка после него
+   ============================================================ */
+.profile-name-row .display-name {
+    max-width: 20ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.profile-name-row { gap: 5px; }
+.profile-name-row .osx-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+}
+.profile-name-row .osx-badges .osx-prefix img,
+.profile-name-row .osx-badges .osx-vbadge {
+    vertical-align: middle;
+}
+.profile-name-row .custom-prefix { flex: 0 0 auto; }
