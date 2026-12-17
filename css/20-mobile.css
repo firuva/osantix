@@ -345,7 +345,6 @@
     }
     /* Плавающие «шестерёнка» и палитра на телефоне не нужны — есть настройки */
     #osxGearBtn, .osx-theme-btn, .theme-switcher { display: none !important; }
-    #installBtn { display: none !important; }
 
     /* ---------- 10. Экран входа ---------- */
     .auth-container {

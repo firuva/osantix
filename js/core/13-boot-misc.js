@@ -15,11 +15,8 @@
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
-    let deferredPrompt = null;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; if (installBtn) installBtn.style.display = 'block'; });
-    if (installBtn) installBtn.addEventListener('click', async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; installBtn.style.display = 'none'; });
-    window.addEventListener('appinstalled', () => { if (installBtn) installBtn.style.display = 'none'; });
+    // Кнопка «Установить приложение» убрана по решению владельца.
+    // Баннер установки не перехватываем: браузер сам покажет его, когда сочтёт нужным.
 })();
 const FCM_VAPID_KEY = ''; 
 async function initFcm() {

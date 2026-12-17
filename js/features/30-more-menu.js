@@ -17,6 +17,7 @@
     header.insertBefore(more, closeBtn);
 
     var items=[
+      ['Поиск по сообщениям','fa-search','chatSearchBtn',false],
       ['Экспорт переписки','fa-download','exportChatBtn',false],
       ['Фон чата','fa-image','osxWallBtn',false],
       ['Очистить историю','fa-trash','clearChatBtn',true]
@@ -44,7 +45,8 @@
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMenu(); });
 
     // hide the secondary buttons now living inside the menu
-    ['exportChatBtn','osxWallBtn','clearChatBtn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.style.display='none'; });
+    // (в шапке личного чата остаются только аудио/видео звонки и «⋮»)
+    ['exportChatBtn','osxWallBtn','clearChatBtn','chatSearchBtn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.style.display='none'; });
     return true;
   }
   var tries=0;

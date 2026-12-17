@@ -54,8 +54,10 @@
   }
 
   document.addEventListener('keydown', function(e){ if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault(); var s=$('tgSearch'); if(s){ s.focus(); if(s.select) s.select(); } } });
-  setInterval(function(){ ensureKebab(); ensureDrawerExtras(); }, 600);
-  document.addEventListener('DOMContentLoaded', function(){ ensureKebab(); ensureDrawerExtras(); applyAutoNight(); });
+  // Меню «⋮» в шапке чата теперь единственное (его строит 30-more-menu.js),
+  // этот модуль больше не создаёт дубль.
+  setInterval(function(){ ensureDrawerExtras(); }, 600);
+  document.addEventListener('DOMContentLoaded', function(){ ensureDrawerExtras(); applyAutoNight(); });
   setInterval(applyAutoNight, 300000);
   applyAutoNight();
 })();

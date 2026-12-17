@@ -311,7 +311,9 @@ function isUserOnline(u) {
     if (u.online === false) return false;
     var ls = (u.lastSeen && u.lastSeen.toDate) ? u.lastSeen.toDate().getTime() : (u.lastSeen ? new Date(u.lastSeen).getTime() : 0);
     if (!ls) return !!u.online;
-    return (Date.now() - ls) < 60000;
+    // «В сети» живёт 2 минуты с последнего визита: статус обновляется каждые 35 с,
+    // а при закрытии без события (краш, потеря сети) флаг online остаётся true навсегда.
+    return (Date.now() - ls) < 120000;
 }
 window.isUserOnline = isUserOnline;
 
