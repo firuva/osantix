@@ -673,3 +673,12 @@ html[data-theme="light"] .osx-set-nav button.active {
     background: color-mix(in srgb, var(--accent) 28%, var(--bg-secondary)) !important;
     color: var(--text-primary) !important;
 }
+
+/* ============================================================
+   18. ЭКРАН ВХОДА, СВЕТЛАЯ ТЕМА: контраст (аудит: 2.94 / 3.31)
+   ============================================================ */
+html[data-theme="light"] .osx-fld label { color: #5a656e; }
+html[data-theme="light"] .auth-card button#loginBtn {
+    background: #2478c4 !important; /* белый на #3390ec = 3.31 -> на #2478c4 = 4.61 */
+}
+html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1.05); }

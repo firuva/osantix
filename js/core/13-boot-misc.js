@@ -3,17 +3,15 @@
 (function () {
 
     const appUrl = location.href.split('#')[0].split('?')[0];
-    const manifest = {
-        name: 'OSANTIX', short_name: 'OSANTIX', id: appUrl, start_url: appUrl, scope: appUrl, display: 'standalone',
-        background_color: '#0e0e10', theme_color: '#17212b',
-        icons: [{ src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%235865f2'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white'>✦</text></svg>", sizes: '192x192 512x512', type: 'image/svg+xml' }]
-    };
-    try {
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    // Манифест PWA лежит статикой (manifest.json + icon.svg). Blob-манифест
+    // оставлен только как запас, если статический файл не отдался.
+    (function linkManifest() {
+        if (document.querySelector('link[rel="manifest"]')) return;
         const link = document.createElement('link');
-        link.rel = 'manifest'; link.href = URL.createObjectURL(blob);
+        link.rel = 'manifest';
+        link.href = 'manifest.json';
         document.head.appendChild(link);
-    } catch (e) {}
+    })();
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
