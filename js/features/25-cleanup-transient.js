@@ -15,7 +15,8 @@
   window.osxCleanupTransient=cleanupTransient;
   document.addEventListener('click', function(e){
     var ci=e.target && e.target.closest && e.target.closest('.chat-item[data-chat-id]');
-    if(ci) setTimeout(cleanupTransient, 0);
+    // клик по троеточию строки не должен стирать только что открытое меню
+    if(ci && !(e.target.closest && e.target.closest('.chat-more-btn'))) setTimeout(cleanupTransient, 0);
   }, true);
   function wrap(){
     ['openChat','openGroup'].forEach(function(fn){
