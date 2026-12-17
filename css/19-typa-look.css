@@ -384,7 +384,8 @@ html[data-theme="light"] .osx-sticky-date .osd-pill {
 .osx-fld input {
     width: 100% !important;
     height: 54px;
-    padding: 20px 46px 6px 15px !important;
+    /* Пустое поле: текст по центру. С плавающей подписью: сверху подпись, ниже значение. */
+    padding: 14px 46px 14px 15px !important;
     border-radius: 12px !important;
     border: 1px solid var(--border-color) !important;
     background: var(--bg-primary) !important;
@@ -397,10 +398,13 @@ html[data-theme="light"] .osx-sticky-date .osd-pill {
     border-color: var(--accent) !important;
     box-shadow: var(--osx-ring) !important;
 }
+.osx-fld input:focus,
+.osx-fld input:not(:placeholder-shown) { padding-top: 20px !important; padding-bottom: 6px !important; }
 .osx-fld label {
     position: absolute;
     left: 16px;
-    top: 17px;
+    top: 50%;
+    transform: translateY(-50%);
     font-size: 15px;
     color: var(--text-muted);
     pointer-events: none;
@@ -408,7 +412,8 @@ html[data-theme="light"] .osx-sticky-date .osd-pill {
 }
 .osx-fld input:focus + label,
 .osx-fld input:not(:placeholder-shown) + label {
-    top: 7px;
+    top: 9px;
+    transform: none;
     font-size: 11.5px;
     color: var(--accent);
     font-weight: 600;
