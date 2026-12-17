@@ -914,3 +914,21 @@ html[data-theme="light"] .auth-card button#loginBtn:hover { filter: brightness(1
     box-sizing: border-box;
     z-index: 3;
 }
+
+/* ============================================================
+   26. ПРОСМОТР ПРОФИЛЯ: кнопка «Сверить коды» не сжимается
+   (11-й слой ставил 30x30, текст обрезался)
+   ============================================================ */
+#viewProfileModal .osx-vp-verify {
+    width: auto !important;
+    height: 40px !important;
+    min-height: 40px;
+    padding: 0 16px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    gap: 7px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+#viewProfileModal .osx-vp-verify i { font-size: 14px; }
