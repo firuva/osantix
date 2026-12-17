@@ -48,6 +48,7 @@
     <link rel="stylesheet" href="css/19-typa-look.css?v=20261217f">
     <link rel="stylesheet" href="css/20-mobile.css?v=20261217a">
     <link rel="stylesheet" href="css/21-newyear.css?v=20261217a">
+    <link rel="stylesheet" href="css/22-voice-notes.css?v=20261218a">
 </head>
 
 <body>
@@ -186,11 +187,13 @@
                 <button id="osxScrollBtn" class="osx-scroll-btn" title="Вниз"><i class="fas fa-arrow-down"></i></button>
                 <div class="input-area" id="inputArea">
                     <div id="voiceUI">
-                        <button id="btnRecord" class="icon-btn" style="background:var(--red); color:#fff;">
-                            <i class="fas fa-circle"></i>
-                        </button>
-                        <span id="txtTimer" style="color:var(--text-secondary); font-size:13px; min-width:40px;">00:00</span>
-                        <span id="txtStatus" style="color:var(--text-muted); font-size:11px; flex:1;">Нажмите для записи</span>
+                        <span id="recDot" class="osx-rec-dot"></span>
+                        <div id="voicePreview" class="osx-voice osx-voice-preview">
+                            <div class="osx-voice-wave" id="recWave"></div>
+                            <span id="txtTimer" class="osx-voice-dur">0:00</span>
+                        </div>
+                        <div id="notePreviewWrap" class="osx-vnote osx-vnote-rec"><video id="notePreviewVideo" playsinline muted></video></div>
+                        <span id="txtStatus" style="color:var(--text-muted); font-size:11px; flex:1;">Нажмите 🎤 для записи</span>
                         <button id="btnCancel" class="icon-btn" style="background:var(--bg-tertiary); color:var(--text-primary);">
                             <i class="fas fa-times"></i>
                         </button>
@@ -210,6 +213,7 @@
                     <div class="input-row">
                         <button class="icon-btn file-btn" id="fileBtn" title="Прикрепить файл"><i class="fas fa-paperclip"></i></button>
                         <button class="icon-btn audio-btn" id="audioBtn" title="Голосовое"><i class="fas fa-microphone"></i></button>
+                        <button class="icon-btn" id="videoNoteBtn" title="Видеокружок"><i class="fas fa-video"></i></button>
                         <button class="icon-btn emoji-btn" id="emojiBtn" title="Эмодзи" type="button">😊</button>
                         <textarea id="messageInput" class="text-input" placeholder="Сообщение..." maxlength="4000" rows="1"></textarea>
                         <button id="sendBtn" class="icon-btn"><i class="fas fa-paper-plane"></i></button>

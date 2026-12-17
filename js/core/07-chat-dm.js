@@ -46,7 +46,9 @@ async function sendMessage() {
                 __sending = false; if (sendBtn) sendBtn.disabled = false;
                 return;
             }
-            if (fileType.startsWith('audio/') || pendingFile.name.includes('voice')) {
+            if (fileType.startsWith('video/') || pendingFile.name.includes('note')) {
+                mediaType = 'video_note';
+            } else if (fileType.startsWith('audio/') || pendingFile.name.includes('voice')) {
                 mediaType = 'audio';
             } else if (fileType.startsWith('image/')) {
                 mediaType = 'image';

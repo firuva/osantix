@@ -30,70 +30,131 @@ function updateTimerDisplay() {
 }
 
 if (btnRecord) {
+    var recDot = document.getElementById('recDot');
+    var recWave = document.getElementById('recWave');
+    var noteWrap = document.getElementById('notePreviewWrap');
+    var noteVideo = document.getElementById('notePreviewVideo');
+    var noteStream = null;
+
+    // Мини-волна во время записи голосового: столбики растут от уровня микрофона.
+    var waveBars = [];
+    if (recWave) { for (var wi = 0; wi < 24; wi++) { var wb = document.createElement('i'); recWave.appendChild(wb); waveBars.push(wb); } }
+    var audioCtx = null, analyser = null, rafId = null;
+
+    function startWave(stream) {
+        try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            audioCtx.createMediaStreamSource(stream).connect(analyser);
+            var data = new Uint8Array(analyser.frequencyBinCount);
+            var draw = function () {
+                analyser.getByteFrequencyData(data);
+                for (var i = 0; i < waveBars.length; i++) {
+                    var v = data[i % data.length] / 255;
+                    waveBars[i].style.height = (4 + Math.round(v * 18)) + 'px';
+                }
+                rafId = requestAnimationFrame(draw);
+            };
+            draw();
+        } catch (e) { /* волна не критична */ }
+    }
+    function stopWave() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+        waveBars.forEach(function (b) { b.style.height = '4px'; });
+    }
+
+    function startRecord(kind) {
+        if (isRecording) return;
+        txtStatus.textContent = kind === 'note' ? '⏳ Запрос камеры...' : '⏳ Запрос микрофона...';
+        voiceUI.style.display = 'flex';
+        var constraints = kind === 'note'
+            ? { video: { width: 480, height: 480, facingMode: 'user' }, audio: true }
+            : { audio: true };
+        navigator.mediaDevices.getUserMedia(constraints).then(function (stream) {
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+            isRecording = true;
+            window.__recKind = kind;
+            seconds = 0;
+            updateTimerDisplay();
+            recDot.className = 'osx-rec-dot' + (kind === 'note' ? ' note' : '');
+            recDot.style.display = 'inline-block';
+            if (kind === 'note') {
+                noteStream = stream;
+                noteVideo.srcObject = stream;
+                noteVideo.play().catch(function () {});
+                noteWrap.style.display = 'block';
+                txtStatus.textContent = '🔴 Записываю видеокружок…';
+            } else {
+                txtStatus.textContent = '🔴 Записываю голосовое…';
+                startWave(stream);
+            }
+            btnRecord.classList.add('recording');
+            mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+                if (audioChunks.length > 0) {
+                    recordedBlob = new Blob(audioChunks, { type: kind === 'note' ? 'video/webm' : 'audio/webm' });
+                    btnSend.style.display = 'flex';
+                    txtStatus.textContent = '✅ Готово к отправке';
+                } else {
+                    txtStatus.textContent = '❌ Пустая запись';
+                }
+                isRecording = false;
+                btnRecord.classList.remove('recording');
+                btnRecord.innerHTML = '<i class="fas fa-circle"></i>';
+                recDot.style.display = 'none';
+                stopWave();
+                try {
+                    if (currentUser && currentChatWith && currentChatWith !== currentUser.uid) {
+                        var __cid2 = [currentUser.uid, currentChatWith].sort().join('_');
+                        db.collection('chats').doc(__cid2).set({ ['rec_' + currentUser.uid]: null, ['recAt_' + currentUser.uid]: 0 }, { merge: true }).catch(function () {});
+                    }
+                } catch (e) {}
+                if (noteStream) { noteStream.getTracks().forEach(function (t) { t.stop(); }); noteStream = null; }
+                noteVideo.srcObject = null;
+                noteWrap.style.display = 'none';
+                if (timerInterval) clearInterval(timerInterval);
+            };
+            mediaRecorder.start(100);
+            // Собеседник видит «записывает голосовое/видеокружок» через документ чата.
+            try {
+                if (currentUser && currentChatWith && currentChatWith !== currentUser.uid) {
+                    var __cid = [currentUser.uid, currentChatWith].sort().join('_');
+                    db.collection('chats').doc(__cid).set({ ['rec_' + currentUser.uid]: kind, ['recAt_' + currentUser.uid]: Date.now() }, { merge: true }).catch(function () {});
+                }
+            } catch (e) {}
+            btnRecord.innerHTML = '<i class="fas fa-stop"></i>';
+            btnSend.style.display = 'none';
+            timerInterval = setInterval(() => {
+                if (isRecording) { seconds++; updateTimerDisplay(); }
+            }, 1000);
+        }).catch(function (e) {
+            txtStatus.textContent = '❌ ' + (e.name === 'NotAllowedError' ? 'Нет доступа к микрофону/камере' : e.message);
+            showToast('❌ ' + (e.name === 'NotAllowedError' ? 'Разрешите доступ к микрофону/камере' : e.message));
+            voiceUI.style.display = 'none';
+        });
+    }
+
     btnRecord.addEventListener('click', async () => {
         if (!isRecording) {
-            try {
-                txtStatus.textContent = '⏳ Запрос микрофона...';
-                voiceUI.style.display = 'flex';
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorder = new MediaRecorder(stream);
-                audioChunks = [];
-                isRecording = true;
-                seconds = 0;
-                updateTimerDisplay();
-                txtStatus.textContent = '🔴 Запись...';
-                btnRecord.classList.add('recording');
-                
-                mediaRecorder.ondataavailable = (e) => {
-                    if (e.data.size > 0) audioChunks.push(e.data);
-                };
-                
-                mediaRecorder.onstop = () => {
-                    if (audioChunks.length > 0) {
-                        recordedBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                        btnSend.style.display = 'flex';
-                        txtStatus.textContent = '✅ Готово к отправке!';
-                        console.log('✅ Запись создана, размер:', recordedBlob.size);
-                    } else {
-                        txtStatus.textContent = '❌ Пустая запись';
-                    }
-                    isRecording = false;
-                    btnRecord.classList.remove('recording');
-                    btnRecord.innerHTML = '<i class="fas fa-circle"></i>';
-                    if (timerInterval) clearInterval(timerInterval);
-                };
-                
-                mediaRecorder.start(100);
-                btnRecord.innerHTML = '<i class="fas fa-stop"></i>';
-                btnSend.style.display = 'none';
-                
-                timerInterval = setInterval(() => {
-                    if (isRecording) {
-                        seconds++;
-                        updateTimerDisplay();
-                    }
-                }, 1000);
-                
-                console.log('🔴 ЗАПИСЬ НАЧАЛАСЬ');
-            } catch (e) {
-                console.error('❌ Ошибка:', e);
-                txtStatus.textContent = '❌ ' + e.message;
-                showToast('❌ Ошибка: ' + e.message);
-            }
+            startRecord(window.__recKind === 'note' ? 'note' : 'voice');
         } else {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                mediaRecorder.stop();
-                if (mediaRecorder.stream) {
-                    mediaRecorder.stream.getTracks().forEach(track => track.stop());
-                }
-            }
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
             btnRecord.innerHTML = '<i class="fas fa-circle"></i>';
             btnRecord.classList.remove('recording');
             txtStatus.textContent = '⏹️ Остановлено';
             if (timerInterval) clearInterval(timerInterval);
-            console.log('⏹️ ЗАПИСЬ ОСТАНОВЛЕНА');
         }
     });
+    // Кнопка 🎤 в поле ввода открывает запись голосового (раньше ни к чему не была привязана).
+    var audioBtnEl = document.getElementById('audioBtn');
+    if (audioBtnEl) audioBtnEl.addEventListener('click', function () { window.__recKind = 'voice'; startRecord('voice'); });
+    var videoNoteBtnEl = document.getElementById('videoNoteBtn');
+    if (videoNoteBtnEl) videoNoteBtnEl.addEventListener('click', function () { window.__recKind = 'note'; startRecord('note'); });
+    window.__startRecord = startRecord;
 }
 
 if (btnCancel) {
@@ -113,6 +174,8 @@ if (btnCancel) {
         btnSend.style.display = 'none';
         txtStatus.textContent = '❌ Отменено';
         voiceUI.style.display = 'none';
+        var __nr = document.getElementById('notePreviewWrap'); if (__nr) __nr.style.display = 'none';
+        var __rd = document.getElementById('recDot'); if (__rd) __rd.style.display = 'none';
         if (timerInterval) clearInterval(timerInterval);
         console.log('❌ Отменено');
     });
@@ -121,17 +184,18 @@ if (btnCancel) {
 if (btnSend) {
     btnSend.addEventListener('click', () => {
         if (recordedBlob) {
-            const file = new File([recordedBlob], 'voice.webm', { type: 'audio/webm' });
+            const __isNote = window.__recKind === 'note';
+            const file = new File([recordedBlob], __isNote ? 'note.webm' : 'voice.webm', { type: __isNote ? 'video/webm' : 'audio/webm' });
             pendingFile = file;
             const fileNameEl = document.getElementById('fileName');
             const filePreviewEl = document.getElementById('filePreview');
-            if (fileNameEl) fileNameEl.textContent = '🎤 Голосовое';
+            if (fileNameEl) fileNameEl.textContent = __isNote ? '📹 Видеокружок' : '🎤 Голосовое';
             if (filePreviewEl) filePreviewEl.classList.add('show');
             voiceUI.style.display = 'none';
             recordedBlob = null;
             btnSend.style.display = 'none';
             txtStatus.textContent = '📤 Отправлено';
-            showToast('🎤 Голосовое готово к отправке!', true);
+            showToast(__isNote ? '📹 Видеокружок готов к отправке!' : '🎤 Голосовое готово к отправке!', true);
             setTimeout(() => {
                 if (currentChatWith) {
                     sendMessage();
@@ -411,3 +475,45 @@ document.querySelectorAll('#mainTabs .tab-btn').forEach(btn => {
         }
     });
 });
+
+/* ===== Голосовые и видеокружки: общий вид сообщения ===== */
+window.__voiceHtml = function (src) {
+    // Волна детерминированная: одинаковый вид при каждой перерисовке сообщения.
+    var seed = 0;
+    for (var k = 0; k < src.length && k < 90; k++) seed = (seed * 31 + src.charCodeAt(k)) % 100000;
+    var bars = '';
+    for (var i = 0; i < 32; i++) {
+        seed = (seed * 9301 + 49297) % 233280;
+        var h = 6 + Math.round((seed / 233280) * 16);
+        bars += '<i style="height:' + h + 'px"></i>';
+    }
+    return '<div class="osx-voice" data-src="' + escapeAttr(src) + '">' +
+        '<button type="button" class="osx-voice-play" onclick="window.__playVoice(this)" aria-label="\u041f\u0440\u043e\u0438\u0433\u0440\u0430\u0442\u044c">\u25b6</button>' +
+        '<div class="osx-voice-wave">' + bars + '</div>' +
+        '<span class="osx-voice-dur">…</span>' +
+        '</div>';
+};
+window.__playVoice = function (btn) {
+    var box = btn.closest('.osx-voice'); if (!box) return;
+    var src = box.getAttribute('data-src');
+    if (!box._audio) box._audio = new Audio(src);
+    var a = box._audio, bars = box.querySelectorAll('.osx-voice-wave i');
+    if (!a.paused) { a.pause(); btn.textContent = '\u25b6'; return; }
+    a.play().then(function () { btn.textContent = '\u275a\u275a'; }).catch(function () { if (window.showToast) showToast('\u274c \u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0432\u043e\u0441\u043f\u0440\u043e\u0438\u0437\u0432\u0435\u0441\u0442\u0438'); });
+    var tick = function () {
+        var p = a.duration ? a.currentTime / a.duration : 0;
+        var upTo = Math.round(p * bars.length);
+        for (var i = 0; i < bars.length; i++) bars[i].classList.toggle('on', i < upTo);
+        var d = box.querySelector('.osx-voice-dur');
+        if (d && a.duration) d.textContent = Math.floor(a.currentTime) + ':' + ('0' + Math.floor(a.currentTime % 60)).slice(-2);
+        if (!a.paused) requestAnimationFrame(tick); else btn.textContent = '\u25b6';
+    };
+    a.onended = function () { for (var i = 0; i < bars.length; i++) bars[i].classList.remove('on'); btn.textContent = '\u25b6'; };
+    a.onloadedmetadata = function () { var d = box.querySelector('.osx-voice-dur'); if (d) d.textContent = Math.floor(a.duration) + ':' + ('0' + Math.floor(a.duration % 60)).slice(-2); };
+    requestAnimationFrame(tick);
+};
+window.__playVNote = function (box) {
+    var v = box.querySelector('video'); if (!v) return;
+    if (v.paused) { v.muted = false; v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }); box.classList.add('playing'); }
+    else { v.pause(); box.classList.remove('playing'); }
+};

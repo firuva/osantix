@@ -150,7 +150,8 @@ window.openGroupChat = async function (gid) {
                 if (mediaUrl) {
                     const safe = sanitizeUrl(mediaUrl);
                     if (safe && mediaType === 'image') content += '<img class="message-media" src="' + escapeAttr(safe) + '" style="cursor:pointer" data-full="' + escapeAttr(safe) + '">';
-                    else if (safe && mediaType === 'audio') content += '<audio class="message-media" controls src="' + escapeAttr(safe) + '"></audio>';
+                    else if (safe && mediaType === 'video_note') content += '<div class="osx-vnote" onclick="window.__playVNote(this)" title="\u0412\u0438\u0434\u0435\u043e\u043a\u0440\u0443\u0436\u043e\u043a"><video class="osx-vnote-v" playsinline muted loop src="' + escapeAttr(safe) + '"></video><span class="osx-vnote-p">\u25b6</span></div>';
+                    else if (safe && mediaType === 'audio') content += (window.__voiceHtml ? window.__voiceHtml(safe) : '<audio class="message-media" controls src="' + escapeAttr(safe) + '"></audio>');
                     else if (safe && mediaType === 'file') content += '<a href="' + escapeAttr(safe) + '" download target="_blank" rel="noopener noreferrer" style="color:var(--accent);">📎 Скачать файл</a>';
                 }
                 const tstr = (msg.timestamp && msg.timestamp.toDate) ? formatTime(msg.timestamp.toDate()) : '';

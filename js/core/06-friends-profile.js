@@ -315,7 +315,8 @@ window.openChat = async function(pid, name, avatar) {
             if (mediaUrl) {
                 const safe = sanitizeUrl(mediaUrl);
                 if (safe && mediaType === 'image') content += `<img class="message-media" src="${escapeAttr(safe)}" style="cursor:pointer" data-full="${escapeAttr(safe)}">`;
-                else if (safe && mediaType === 'audio') content += `<audio class="message-media" controls src="${escapeAttr(safe)}"></audio>`;
+                else if (safe && mediaType === 'video_note') content += `<div class="osx-vnote" onclick="window.__playVNote(this)" title="Видеокружок"><video class="osx-vnote-v" playsinline muted loop src="${escapeAttr(safe)}"></video><span class="osx-vnote-p">▶</span></div>`;
+                else if (safe && mediaType === 'audio') content += window.__voiceHtml(safe);
                 else if (safe && mediaType === 'file') content += `<a href="${escapeAttr(safe)}" download target="_blank" rel="noopener noreferrer" style="color:var(--accent);">📎 Скачать файл</a>`;
             }
             const tstr = (msg.timestamp && msg.timestamp.toDate) ? formatTime(msg.timestamp.toDate()) : '';
@@ -352,7 +353,16 @@ window.openChat = async function(pid, name, avatar) {
         const live = data['liveTyping_' + pid] || '';
         const liveOn = data['liveTypingEnabled_' + pid] === true;
         window.__osxLiveTypingPreview = (!window.__savedChat && liveOn && live) ? live : '';
-        if (!window.__savedChat && ((liveOn && live) || (t && (Date.now() - t) < 4000))) statusEl.innerHTML = '<span class="osx-typing-anim">печатает</span>';
+        const recKind = data['rec_' + pid];
+        const recAt = data['recAt_' + pid] || 0;
+        const recOn = !window.__savedChat && recKind && (Date.now() - recAt) < 15000;
+        if (recOn) {
+            // Собеседник прямо сейчас записывает голосовое или видеокружок.
+            statusEl.innerHTML = recKind === 'note'
+                ? '<span class="osx-rec-status"><i class="osx-rec-mini"></i>записывает видеокружок</span>'
+                : '<span class="osx-rec-status"><i class="osx-rec-mini"></i>записывает голосовое</span>';
+        }
+        else if (!window.__savedChat && ((liveOn && live) || (t && (Date.now() - t) < 4000))) statusEl.innerHTML = '<span class="osx-typing-anim">печатает</span>';
         else { statusEl.innerText = headerStatusBase; window.__osxLiveTypingPreview = ''; }
         if (window.__renderPinBar) window.__renderPinBar(data.pinned || null);
     });

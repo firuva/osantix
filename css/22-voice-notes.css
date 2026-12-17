@@ -1,0 +1,171 @@
+/* ============================================================
+   OSANTIX · Слой 22 — Голосовые и видеокружки
+   ============================================================ */
+
+/* ---------- Голосовое сообщение ---------- */
+.osx-voice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 230px;
+    max-width: 100%;
+    padding: 2px;
+}
+.osx-voice-play {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border: none;
+    border-radius: 50%;
+    background: var(--tg-accent2, var(--accent));
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .12s ease, filter .12s ease;
+}
+.osx-voice-play:hover { filter: brightness(1.08); }
+.osx-voice-play:active { transform: scale(.94); }
+.osx-voice-wave {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 26px;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+.osx-voice-wave i {
+    display: block;
+    width: 3px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .38);
+    flex: 0 0 3px;
+}
+.osx-voice-wave i.on { background: var(--tg-accent2, var(--accent)); }
+html[data-theme="light"] .message:not(.own) .osx-voice-wave i { background: rgba(0, 0, 0, .22); }
+html[data-theme="light"] .message:not(.own) .osx-voice-wave i.on { background: #2f8f4e; }
+html[data-theme="light"] .message.own .osx-voice-wave i { background: rgba(0, 0, 0, .18); }
+html[data-theme="light"] .message.own .osx-voice-wave i.on { background: #2f8f4e; }
+.osx-voice-dur {
+    font-size: 11.5px;
+    color: var(--tg-sub, #708499);
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Видеокружок ---------- */
+.osx-vnote {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    max-width: 56vw;
+    max-height: 56vw;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+.osx-vnote-v {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    display: block;
+}
+.osx-vnote-p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 36px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .65);
+    pointer-events: none;
+    transition: opacity .15s ease;
+}
+.osx-vnote.playing .osx-vnote-p { opacity: 0; }
+.osx-vnote:active { transform: scale(.985); }
+
+/* В ленте сообщений круг не растягивается */
+.messages-container .message .osx-vnote { margin: 2px 0; }
+
+@media (max-width: 380px) {
+    .osx-voice { min-width: 190px; }
+    .osx-vnote { width: 168px; height: 168px; }
+}
+
+/* ---------- Панель записи ---------- */
+#voiceUI { display: none; align-items: center; gap: 8px; padding: 6px 4px; }
+.osx-rec-dot {
+    display: none;
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 50%;
+    background: #e5574f;
+    animation: osxRecBlink 1s ease-in-out infinite;
+}
+.osx-rec-dot.note {
+    width: 12px;
+    height: 12px;
+    flex-basis: 12px;
+    box-shadow: 0 0 0 3px rgba(229, 87, 79, .3);
+}
+@keyframes osxRecBlink { 50% { opacity: .25; } }
+.osx-voice-preview {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+}
+.osx-voice-wave {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 24px;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+.osx-voice-wave i {
+    display: block;
+    width: 3px;
+    flex: 0 0 3px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--tg-accent2, var(--accent));
+    transition: height .12s ease;
+}
+.osx-vnote-rec {
+    display: none;
+    width: 64px;
+    height: 64px;
+    max-width: none;
+    max-height: none;
+    flex: 0 0 64px;
+    box-shadow: 0 0 0 2px rgba(229, 87, 79, .55);
+}
+.osx-vnote-rec video { transform: scaleX(-1); }
+
+/* ---------- Индикация «записывает…» в шапке чата ---------- */
+.osx-rec-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #e5574f;
+    font-weight: 600;
+}
+.osx-rec-mini {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e5574f;
+    animation: osxRecBlink 1s ease-in-out infinite;
+}
