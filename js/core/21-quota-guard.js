@@ -92,33 +92,73 @@
      * Одна проверочная запись: если квота исчерпана — уводим на техперерыв.
      * Пишем только `lastSeen` в свой профиль: это осмысленное поле, не мусор.
      */
+    /* Firestore ретраит запись минутами, поэтому ждать отклонения промиса
+       бессмысленно: вход зависнет. Ждём короткое время, а об исчерпанной квоте
+       узнаём из консоли SDK (см. watchConsole) — она пишет это сразу. */
+    var PROBE_TIMEOUT_MS = 4000;
+
     function probe(uid) {
         return new Promise(function (resolve) {
+            var settled = false;
+            var finish = function (ok) { if (settled) return; settled = true; resolve(ok); };
+
             try {
-                if (typeof db === 'undefined' || !db || !uid) { resolve(true); return; }
+                if (typeof db === 'undefined' || !db || !uid) { finish(true); return; }
+                if (quotaSeen) { redirectToMaintenance(); finish(false); return; }
                 var ref = db.collection('users').doc(uid);
                 var p;
                 try {
                     p = ref.set({ lastSeen: Date.now() }, { merge: true });
                 } catch (e) {
-                    // До патча прототипов (редкий случай) — проверяем вручную
                     p = ref.update({ lastSeen: Date.now() });
                 }
                 Promise.resolve(p).then(
-                    function () { resolve(true); },
+                    function () { finish(true); },
                     function (e) {
-                        if (isQuotaError(e)) {
-                            redirectToMaintenance();
-                            resolve(false);
-                            return;
-                        }
-                        // Любая другая ошибка (права, сеть) не повод блокировать вход
-                        resolve(true);
+                        if (isQuotaError(e)) { redirectToMaintenance(); finish(false); return; }
+                        finish(true);
                     }
                 );
-            } catch (e) { resolve(true); }
+            } catch (e) { finish(true); return; }
+
+            // Таймаут: либо сеть медленная, либо SDK ретраит квоту.
+            // Второй случай ловит watchConsole — он выставит quotaSeen и уведёт сам.
+            setTimeout(function () {
+                if (quotaSeen) { redirectToMaintenance(); finish(false); return; }
+                finish(true);
+            }, PROBE_TIMEOUT_MS);
         });
     }
+
+    /* Главный детектор: SDK сам печатает "resource-exhausted / Quota exceeded"
+       в консоль в момент отказа, ещё до ретраев. Оттуда и узнаём. */
+    var quotaSeen = false;
+    function watchConsole() {
+        try {
+            ['error', 'warn'].forEach(function (level) {
+                var orig = console[level];
+                if (typeof orig !== 'function' || orig.__osxQuotaWatch) return;
+                var wrapped = function () {
+                    try {
+                        var text = Array.prototype.map.call(arguments, function (a) {
+                            if (typeof a === 'string') return a;
+                            if (a && a.message) return String(a.message);
+                            if (a && a.code) return String(a.code);
+                            return '';
+                        }).join(' ');
+                        if (!quotaSeen && /quota/i.test(text) && /exceed|exhaust/i.test(text)) {
+                            quotaSeen = true;
+                            redirectToMaintenance();
+                        }
+                    } catch (e) { /* no-op */ }
+                    return orig.apply(console, arguments);
+                };
+                wrapped.__osxQuotaWatch = true;
+                console[level] = wrapped;
+            });
+        } catch (e) { /* no-op */ }
+    }
+    watchConsole();
 
     // Ловим и «сырые» необработанные отказы Firestore
     try {
@@ -136,6 +176,7 @@
     window.__osxQuota = {
         probe: probe,
         isQuotaError: isQuotaError,
+        quotaSeen: function () { return !!quotaSeen; },
         redirectToMaintenance: redirectToMaintenance,
         wasRedirected: function () {
             try { return !!sessionStorage.getItem(GUARD_KEY); } catch (e) { return false; }
