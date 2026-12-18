@@ -125,17 +125,10 @@
         var chatOpen = ui ? ui.classList.contains('chat-open') : false;
         document.body.classList.toggle('osx-chat-open', chatOpen);
 
-        // Стили таб-бара живут только в медиа-запросе <=900px.
-        // На широком экране панель надо убирать из DOM, иначе она
-        // превращается в серую полосу внизу страницы.
-        if (!isMobile()) {
-            if (bar) { bar.remove(); bar = null; }
-            document.body.classList.remove('osx-has-tabbar');
-            return;
-        }
-
-        if (authed) { build(); document.body.classList.add('osx-has-tabbar'); }
-        else if (bar) { bar.remove(); bar = null; document.body.classList.remove('osx-has-tabbar'); }
+        // На широком экране панель не нужна: её стили живут только в медиа-запросе <=900px.
+        if (!isMobile()) { if (bar) { bar.remove(); bar = null; } return; }
+        if (authed) build();
+        else if (bar) { bar.remove(); bar = null; }
     }
 
     function start() {
