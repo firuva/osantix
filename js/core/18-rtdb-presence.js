@@ -42,6 +42,9 @@
 
     function writeNow() {
         var d = rtdb();
+        if (!myUid) {
+            try { myUid = (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) || null; } catch (e) {}
+        }
         if (!d || !myUid) return;
         var p = payload();
         // Кэш обновляем сразу: свой статус тоже должен читаться через get().
@@ -146,6 +149,17 @@
     function unwatchAll() {
         Object.keys(subs).forEach(unwatch);
     }
+
+    /* Модуль грузится позже авторизации, поэтому подписываемся на auth сами:
+       иначе при восстановленной сессии presence не успевал стартовать. */
+    try {
+        if (window.firebase && firebase.auth) {
+            firebase.auth().onAuthStateChanged(function (u) {
+                if (u && u.uid) start(u.uid);
+                else stop();
+            });
+        }
+    } catch (e) { /* no-op */ }
 
     window.__osxPresence = {
         start: start,
