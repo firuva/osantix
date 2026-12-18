@@ -6,7 +6,9 @@ const firebaseConfig = {
     projectId: "messenger-osantix",
     storageBucket: "messenger-osantix.firebasestorage.app",
     messagingSenderId: "896664125874",
-    appId: "1:896664125874:web:65acdbf4745c145052e4ab"
+    appId: "1:896664125874:web:65acdbf4745c145052e4ab",
+    // Realtime Database: присутствие, «печатает», прочтение, реакции.
+    databaseURL: "https://messenger-osantix-default-rtdb.europe-west1.firebasedatabase.app"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -16,9 +18,11 @@ const db = firebase.firestore();
 // Firestore остаётся для сообщений, профилей и всего, где нужны запросы.
 const rtdb = (function () {
     try {
-        return (typeof firebase.database === 'function')
-            ? firebase.database('https://messenger-osantix-default-rtdb.europe-west1.firebasedatabase.app')
-            : null;
+        if (typeof firebase.database !== 'function') return null;
+        // URL задан в firebaseConfig.databaseURL; аргумент не передаём,
+        // иначе compat-SDK считает его app-инстансом и падает.
+        var d = firebase.database();
+        return (d && typeof d.ref === 'function') ? d : null;
     } catch (e) { console.warn('RTDB недоступна:', e); return null; }
 })();
 window.osxRtdb = rtdb;
