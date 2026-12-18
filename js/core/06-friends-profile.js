@@ -278,6 +278,7 @@ window.openChat = async function(pid, name, avatar) {
             updateEncIndicator(!!convKey);
             const frag = document.createDocumentFragment();
             const toMarkRead = [];
+            const __rtReactionTargets = [];
             const hasMore = snap.docs.length >= msgLimit;
             if (hasMore) {
                 const moreBtn = document.createElement('button');
@@ -333,12 +334,21 @@ window.openChat = async function(pid, name, avatar) {
             { const __md = (msg.timestamp && msg.timestamp.toDate) ? msg.timestamp.toDate() : null; const __dl = __md ? dayLabel(__md) : null; if (__dl && __dl !== __lastDayDM) { __lastDayDM = __dl; const __sep = document.createElement('div'); __sep.className = 'date-sep'; __sep.textContent = __dl; frag.appendChild(__sep); } }
             frag.appendChild(div);
             if (!isOwn && !msg.read) toMarkRead.push(docSnap.ref);
+            // Реакции подтягиваем из RTDB после вставки в DOM
+            if (window.__osxRenderReactionsFor) __rtReactionTargets.push(docSnap.id);
         }
         const __nearBottom = (messagesContainer.scrollHeight - messagesContainer.scrollTop - messagesContainer.clientHeight) < 160;
         messagesContainer.innerHTML = '';
         messagesContainer.appendChild(frag);
         if (!justLoadedMore && __nearBottom) messagesContainer.scrollTop = messagesContainer.scrollHeight;
         justLoadedMore = false;
+        // Реакции из RTDB: рисуем после того, как пузыри уже в DOM
+        if (__rtReactionTargets.length && window.__osxRenderReactionsFor) {
+            __rtReactionTargets.forEach(function (mid) {
+                var el = document.querySelector('.message[data-mid="' + (window.CSS && CSS.escape ? CSS.escape(mid) : mid) + '"]');
+                if (el) window.__osxRenderReactionsFor(el, mid);
+            });
+        }
         if (document.hidden && toMarkRead.length) window.__flashUnread && window.__flashUnread();
         // Прочтение: основная отметка — в RTDB (без квоты). Firestore-поле read
         // обновляем одним пакетом и только когда квота позволяет — не критично.

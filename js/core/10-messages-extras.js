@@ -57,8 +57,25 @@ function activeMessagesCollection() {
     return db.collection('chats').doc(chatId).collection('messages');
 }
 window.toggleReaction = async function (mid, emoji) {
+    if (!mid || !currentUser) return;
+
+    // 1) Realtime Database — быстро, без квоты. Firestore-транзакция при нулевой
+    //    квоте ретраится секундами и не срабатывает вовсе.
+    if (window.__osxRtdbChat && window.currentMode !== 'group') {
+        try {
+            var cid = [currentUser.uid, currentChatWith].sort().join('_');
+            var rtRef = window.osxRtdb.ref('reactions/' + cid + '/' + mid + '/' + emoji + '/' + currentUser.uid);
+            var rtSnap = await rtRef.get();
+            if (!rtSnap.exists()) await rtRef.set(true); else await rtRef.remove();
+            var msgEl = document.querySelector('.message[data-mid="' + (window.CSS && CSS.escape ? CSS.escape(mid) : mid) + '"]');
+            if (msgEl) renderReactionsFor(msgEl, mid);
+            return;
+        } catch (e) { console.warn('RTDB reaction failed, fallback to Firestore', e); }
+    }
+
+    // 2) Запасной путь — Firestore (группы и случай, если RTDB недоступна)
     const col = activeMessagesCollection();
-    if (!col || !mid) return;
+    if (!col) return;
     const ref = col.doc(mid);
     try {
         await db.runTransaction(async tx => {
@@ -73,6 +90,25 @@ window.toggleReaction = async function (mid, emoji) {
         });
     } catch (e) { console.warn('reaction error', e); }
 };
+
+/** Перерисовать реакции одного сообщения из RTDB. */
+async function renderReactionsFor(msgEl, mid) {
+    if (!msgEl || !mid || !window.osxRtdb || !currentUser || !currentChatWith) return;
+    try {
+        var cid = [currentUser.uid, currentChatWith].sort().join('_');
+        var snap = await window.osxRtdb.ref('reactions/' + cid + '/' + mid).get();
+        var val = snap.val() || {};
+        var data = {};
+        Object.keys(val).forEach(function (emo) {
+            data[emo] = Object.keys(val[emo] || {});
+        });
+        var host = msgEl.querySelector('.msg-reactions');
+        var html = window.buildReactions({ reactions: data });
+        if (host) { if (html) host.outerHTML = html; else host.remove(); }
+        else if (html) msgEl.insertAdjacentHTML('beforeend', html);
+    } catch (e) { /* no-op */ }
+}
+window.__osxRenderReactionsFor = renderReactionsFor;
 function closeEmojiPicker() { const p = document.getElementById('__emojiPop'); if (p) p.remove(); }
 function showEmojiPicker(x, y, mid) {
     closeEmojiPicker();
