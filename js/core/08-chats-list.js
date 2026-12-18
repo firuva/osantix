@@ -204,8 +204,27 @@ searchInput.addEventListener('input', e => {
 
 
 async function loadProfileUI(uid) {
-    const doc = await db.collection('users').doc(uid).get();
-    const data = doc.data();
+    let data = null;
+    try {
+        const doc = await db.collection('users').doc(uid).get();
+        data = doc.data() || null;
+    } catch (e) { console.warn('Профиль не загрузился:', e); }
+    if (!data) {
+        // Данные недоступны (сеть, права): показываем хотя бы имя из аккаунта,
+        // чтобы в шапке и шторке не висели заглушки «OSANTIX / @username».
+        try {
+            const u = (auth.currentUser) || {};
+            const fallbackName = (u.displayName || (u.email || '').split('@')[0] || 'Пользователь');
+            const el = document.getElementById('displayNameText');
+            if (el && (!el.innerText || el.innerText === 'Загрузка...')) el.innerText = fallbackName;
+            const un = document.getElementById('usernameText');
+            if (un && un.innerText === '@username') un.innerText = '@' + fallbackName.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const av = document.getElementById('avatarImg');
+            if (av && !av.getAttribute('src')) av.src = 'https://placehold.co/80x80/5865f2/white?text=' + encodeURIComponent(fallbackName.charAt(0).toUpperCase());
+        } catch (e) {}
+        hideLoadingScreen();
+        return;
+    }
     if (data) {
         currentUserData = data;
         try { if (data && data.username) { localStorage.setItem('osantix_last_username', data.username); var __lg = document.getElementById('loadingGreet'); if (__lg) __lg.textContent = '👋 Привет, @' + data.username + '!'; } } catch (e) {}

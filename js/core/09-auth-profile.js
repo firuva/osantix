@@ -24,23 +24,28 @@ auth.onAuthStateChanged(async user => {
         } else if (!docSnap.exists) {
             let uname = user.email.split('@')[0].toLowerCase().replace(/[^a-z0-9]/g, '');
             if (uname.length < 2) uname = 'user' + Math.random().toString(36).substr(2, 4);
-            await userRef.set({
-                uid: user.uid,
-                email: user.email,
-                username: uname,
-                displayName: user.email.split('@')[0],
-                bio: '',
-                customPrefix: '',
-                photoURL: 'https://placehold.co/80x80/5865f2/white?text=U',
-                bannerURL: 'https://placehold.co/400x100/2b2d31/2b2d31',
-                online: true,
-                lastSeen: new Date(),
-                device: osxDetectDevice(),
-                showDevice: osxShowDevice()
-            });
-        } else {
-            await withTimeout(userRef.update(osxPresenceFields()), 5000);
+            // Создание профиля может не пройти (квота/сеть) — не срываем загрузку приложения.
+            try {
+                await userRef.set({
+                    uid: user.uid,
+                    email: user.email,
+                    username: uname,
+                    displayName: user.email.split('@')[0],
+                    bio: '',
+                    customPrefix: '',
+                    photoURL: 'https://placehold.co/80x80/5865f2/white?text=U',
+                    bannerURL: 'https://placehold.co/400x100/2b2d31/2b2d31',
+                    online: true,
+                    lastSeen: new Date(),
+                    device: osxDetectDevice(),
+                    showDevice: osxShowDevice()
+                });
+            } catch (e) { console.warn('Не удалось создать профиль:', e); }
         }
+        // Присутствие теперь публикуется в Realtime Database (модуль 18), поэтому
+        // запись в Firestore при входе больше не нужна. Раньше эта запись при
+        // исчерпанной квоте выбрасывала исключение и обрывала загрузку профиля —
+        // из-за этого в сайдбаре оставались заглушки «OSANTIX / @username».
 
         try { await initE2EE(user.uid); } catch (e) { console.warn('E2EE init:', e); }
         try { await loadProfileUI(user.uid); } catch (e) { console.warn('Профиль:', e); hideLoadingScreen(); }
