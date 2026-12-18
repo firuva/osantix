@@ -58,6 +58,15 @@ function __startQualityMon(){ __stopQualityMon(); __qualIv=setInterval(function(
 function __stopQualityMon(){ if(__qualIv){ clearInterval(__qualIv); __qualIv=null; } var el=document.getElementById('callQuality'); if(el) el.textContent=''; }
 function __startCallTimer(){ if(__callTimerIv) return; __callStartTs=Date.now(); __callTimerIv=setInterval(function(){ var el=document.getElementById('callStatus'); if(!el) return; var s=Math.floor((Date.now()-__callStartTs)/1000); var mm=('0'+Math.floor(s/60)).slice(-2); var ss=('0'+(s%60)).slice(-2); el.textContent='🟢 '+mm+':'+ss; },1000); }
 function __stopCallTimer(){ if(__callTimerIv){ clearInterval(__callTimerIv); __callTimerIv=null; } }
+/* Сигналинг звонков идёт через Realtime Database (модуль 20): в Firestore
+   каждый ICE-кандидат был отдельной записью и быстро съедал бесплатную квоту.
+   Если RTDB недоступна — прозрачно используем прежнюю коллекцию Firestore. */
+function callsCol() {
+    try {
+        if (window.__osxCallsDb && window.__osxCallsDb.available()) return window.__osxCallsDb.collection();
+    } catch (e) { /* fallback */ }
+    return db.collection('calls');
+}
 let pc = null, localStream = null, currentCallId = null, callDocUnsub = null, candUnsub = null, incomingCallDoc = null, callListenerUnsub = null, __vTransceiver = null;
 let __osxMuted = false, __osxDeafened = false, __osxPttActive = false;
 let __remoteAudioCtx = null, __remoteGain = null, __remoteSrc = null, __remoteGainStream = null, __remoteAnalyser = null;
@@ -205,7 +214,7 @@ async function startCall(type) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('❌ Микрофон недоступен (нужен HTTPS)'); return; }
     try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' ? osxVideoConstraints() : false }); }
     catch (e) { showToast('❌ Нет доступа к микрофону/камере'); return; }
-    const callRef = db.collection('calls').doc();
+    const callRef = callsCol().doc();
     currentCallId = callRef.id;
     pc = new RTCPeerConnection(getRtcConfig());
     setupPeer();
@@ -240,11 +249,11 @@ async function startCall(type) {
 }
 async function acceptCall(callId, data) {
     const im = document.getElementById('incomingCallModal'); if (im) im.classList.remove('active'); __stopRing();
-    if (!RTCPeerConnection) { showToast('❌ Звонки не поддерживаются в этом браузере (нет WebRTC)'); db.collection('calls').doc(callId).update({ status: 'rejected' }).catch(() => {}); return; }
+    if (!RTCPeerConnection) { showToast('❌ Звонки не поддерживаются в этом браузере (нет WebRTC)'); callsCol().doc(callId).update({ status: 'rejected' }).catch(() => {}); return; }
     try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: data.type === 'video' ? osxVideoConstraints() : false }); }
-    catch (e) { showToast('❌ Нет доступа к устройствам'); db.collection('calls').doc(callId).update({ status: 'rejected' }).catch(() => {}); return; }
+    catch (e) { showToast('❌ Нет доступа к устройствам'); callsCol().doc(callId).update({ status: 'rejected' }).catch(() => {}); return; }
     currentCallId = callId;
-    const callRef = db.collection('calls').doc(callId);
+    const callRef = callsCol().doc(callId);
     pc = new RTCPeerConnection(getRtcConfig());
     setupPeer();
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
@@ -264,7 +273,7 @@ async function acceptCall(callId, data) {
 async function endCall(silent) {
     __stopCallTimer(); __stopRing(); if(__noAnswerTimer){clearTimeout(__noAnswerTimer);__noAnswerTimer=null;} if(__incomingWatch){try{__incomingWatch();}catch(e){} __incomingWatch=null;}
     try{ if(__callStartTs){ var __d=Math.floor((Date.now()-__callStartTs)/1000); if(__d>0){ var __m=('0'+Math.floor(__d/60)).slice(-2),__ss=('0'+(__d%60)).slice(-2); showToast('Звонок завершён · '+__m+':'+__ss); } __callStartTs=0; } }catch(e){}
-    try { if (!silent && currentCallId) await db.collection('calls').doc(currentCallId).update({ status: 'ended' }); } catch (e) {}
+    try { if (!silent && currentCallId) await callsCol().doc(currentCallId).update({ status: 'ended' }); } catch (e) {}
     if (callDocUnsub) { callDocUnsub(); callDocUnsub = null; }
     if (candUnsub) { candUnsub(); candUnsub = null; }
     if (pc) { try { pc.close(); } catch (e) {} pc = null; } __vTransceiver = null;
@@ -283,12 +292,12 @@ function showIncomingCall(id, data) {
     const m = document.getElementById('incomingCallModal'); if (m) m.classList.add('active');
     __playRing(false);
     if(__incomingWatch){ try{__incomingWatch();}catch(e){} }
-    __incomingWatch=db.collection('calls').doc(id).onSnapshot(function(snap){ var dd=snap.data(); if(!dd||(dd.status!=='ringing'&&dd.status!=='accepted')){ var mm=document.getElementById('incomingCallModal'); if(mm) mm.classList.remove('active'); __stopRing(); if(__incomingWatch){ __incomingWatch(); __incomingWatch=null; } incomingCallDoc=null; } });
+    __incomingWatch=callsCol().doc(id).onSnapshot(function(snap){ var dd=snap.data(); if(!dd||(dd.status!=='ringing'&&dd.status!=='accepted')){ var mm=document.getElementById('incomingCallModal'); if(mm) mm.classList.remove('active'); __stopRing(); if(__incomingWatch){ __incomingWatch(); __incomingWatch=null; } incomingCallDoc=null; } });
 }
 function initCallListener() {
     if (!currentUser) return;
     if (callListenerUnsub) callListenerUnsub();
-    callListenerUnsub = db.collection('calls').where('to', '==', currentUser.uid).where('status', '==', 'ringing').onSnapshot(snap => {
+    callListenerUnsub = callsCol().where('to', '==', currentUser.uid).where('status', '==', 'ringing').onSnapshot(snap => {
         snap.docChanges().forEach(ch => {
             if (ch.type !== 'added') return;
             const data = ch.doc.data();
@@ -330,7 +339,7 @@ function initCallListener() {
     const acc = document.getElementById('acceptCallBtn');
     if (acc) acc.addEventListener('click', () => { if (incomingCallDoc) acceptCall(incomingCallDoc.id, incomingCallDoc.data); });
     const rej = document.getElementById('rejectCallBtn');
-    if (rej) rej.addEventListener('click', () => { if (incomingCallDoc) db.collection('calls').doc(incomingCallDoc.id).update({ status: 'rejected' }).catch(() => {}); const m = document.getElementById('incomingCallModal'); if (m) m.classList.remove('active'); __stopRing(); incomingCallDoc = null; });
+    if (rej) rej.addEventListener('click', () => { if (incomingCallDoc) callsCol().doc(incomingCallDoc.id).update({ status: 'rejected' }).catch(() => {}); const m = document.getElementById('incomingCallModal'); if (m) m.classList.remove('active'); __stopRing(); incomingCallDoc = null; });
     var __screenStream=null;
     window.__osxStopScreenShare=function(){ try{ if(__screenStream){ __screenStream.getTracks().forEach(function(t){ t.stop(); }); __screenStream=null; } if(ssBtn) ssBtn.classList.remove('active-on'); }catch(e){} };
     const ssBtn=document.getElementById('shareScreenBtn');

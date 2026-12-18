@@ -184,7 +184,7 @@ body {
     <div class="icon-badge" aria-hidden="true">
         <i class="fa-solid fa-gears"></i>
     </div>
-    <h1 class="title">Технический перерыв</h1>
+    <h1 class="title" id="osxMaintenanceTitle">Технический перерыв</h1>
     <p class="message" id="osxMaintenanceMessage">Мы обновляем OSANTIX и скоро вернёмся. Спасибо за терпение!</p>
     <div class="timer" id="osxMaintenanceTimer" hidden>
         <span class="timer-label">До возвращения</span>
@@ -207,6 +207,8 @@ body {
     'use strict';
 
     var DEFAULT_MESSAGE = 'Мы обновляем OSANTIX и скоро вернёмся. Спасибо за терпение!';
+    var QUOTA_MESSAGE = 'На сегодня лимит бесплатного тарифа базы данных исчерпан. Приложение ничего не сохраняет, поэтому вход временно закрыт. Квота обновится автоматически — заходите чуть позже.';
+    var IS_QUOTA = /(?:^|[?&])reason=quota(?:&|$)/.test(location.search);
     var SOON_TEXT = 'Вот-вот вернёмся';
     var firebaseConfig = {
         apiKey: "AIzaSyCPlL4o7mLI9LFOS23ofnLaO-2FRb5gh1M",
@@ -335,6 +337,13 @@ body {
 
     function applyConfig(data) {
         try {
+            // Режим «кончилась квота»: страницу показал сам клиент, конфиг техперерыва тут не главный.
+            if (IS_QUOTA) {
+                setMessage(QUOTA_MESSAGE);
+                var t = document.getElementById('osxMaintenanceTitle');
+                if (t) t.textContent = 'База данных на паузе';
+                return;
+            }
             if (!data || data.enabled !== true) {
                 window.location.replace('index.html');
                 return;
@@ -403,10 +412,11 @@ body {
     }
 
     try {
-        setMessage(DEFAULT_MESSAGE);
+        setMessage(IS_QUOTA ? QUOTA_MESSAGE : DEFAULT_MESSAGE);
 
         if (retryBtn) {
             retryBtn.addEventListener('click', function () {
+                if (IS_QUOTA) { window.location.replace('index.html'); return; }
                 loadConfig();
             });
         }
