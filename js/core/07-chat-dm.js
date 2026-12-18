@@ -1,6 +1,8 @@
 /* OSANTIX · Личный чат: отправка сообщений, черновики, typing, поиск по чату, очистка
    Модуль выделен из основного скрипта без изменения логики. */
 function closeChat() {
+    if (window.__typingRtdbUnsub) { try { window.__typingRtdbUnsub(); } catch (e) {} window.__typingRtdbUnsub = null; }
+    if (window.__osxRtdbChat) { try { window.__osxRtdbChat.stopTyping(); } catch (e) {} }
     if (messagesUnsubscribe) messagesUnsubscribe();
     if (chatDocUnsub) { chatDocUnsub(); chatDocUnsub = null; }
     if (peerDocUnsub) { peerDocUnsub(); peerDocUnsub = null; }
@@ -179,18 +181,13 @@ function applyEmojiShortcodes(t) {
 window.applyEmojiShortcodes = applyEmojiShortcodes;
 
 let __lastTyping = 0;
-messageInput.addEventListener('input', () => {
-    if (!currentUser || !currentChatWith) return;
-    if (window.__savedChat || currentChatWith === currentUser.uid) return;
-    const now = Date.now();
-    if (now - __lastTyping < 1500) return;
-    __lastTyping = now;
-    const chatId = [currentUser.uid, currentChatWith].sort().join('_');
-    const liveEnabled = (localStorage.getItem('osantix_live_typing') === '1');
-    const payload = { ['typing_' + currentUser.uid]: now, ['liveTypingEnabled_' + currentUser.uid]: liveEnabled };
-    if (liveEnabled) payload['liveTyping_' + currentUser.uid] = messageInput.value.slice(0, 500);
-    db.collection('chats').doc(chatId).set(payload, { merge: true }).catch(() => {});
-});
+// «Печатает…» теперь идёт через Realtime Database (модуль 19), чтобы не
+// тратить бесплатную квоту Firestore: раньше это была запись каждые 1.5 с.
+if (window.__osxRtdbChat) {
+    messageInput.addEventListener('input', () => {
+        window.__osxRtdbChat.publishTyping(messageInput.value);
+    });
+}
 
 const chatSearchBtn = document.getElementById('chatSearchBtn');
 const chatSearchBar = document.getElementById('chatSearchBar');

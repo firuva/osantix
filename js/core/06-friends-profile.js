@@ -368,6 +368,7 @@ window.openChat = async function(pid, name, avatar) {
     });
 
     if (peerDocUnsub) { peerDocUnsub(); peerDocUnsub = null; }
+    var typingRtdbUnsub = window.__typingRtdbUnsub || null;
     // Присутствие собеседника — из Realtime Database (без квоты, мгновенно).
     if (!window.__savedChat && window.__osxPresence) {
         try {
@@ -396,6 +397,23 @@ window.openChat = async function(pid, name, avatar) {
         });
     }
     
+    // «Печатает…» из Realtime Database (без квоты Firestore)
+    if (typingRtdbUnsub) { try { typingRtdbUnsub(); } catch (e) {} typingRtdbUnsub = null; }
+    if (!window.__savedChat && window.__osxRtdbChat) {
+        typingRtdbUnsub = window.__typingRtdbUnsub = window.__osxRtdbChat.watchTyping(pid, function (active, text) {
+            if (window.currentMode !== 'dm' || currentChatWith !== pid) return;
+            var el = document.getElementById('headerStatusText');
+            if (!el) return;
+            if (active) {
+                window.__osxLiveTypingPreview = text || '';
+                el.innerHTML = '<span class="osx-typing-anim">печатает</span>';
+            } else if (el.innerText.indexOf('печатает') >= 0) {
+                window.__osxLiveTypingPreview = '';
+                el.innerText = headerStatusBase;
+            }
+        });
+    }
+
     document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
     const act = document.querySelector(`.chat-item[data-chat-id="${pid}"]`);
     if (act) act.classList.add('active');
