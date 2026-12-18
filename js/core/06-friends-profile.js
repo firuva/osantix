@@ -368,16 +368,33 @@ window.openChat = async function(pid, name, avatar) {
     });
 
     if (peerDocUnsub) { peerDocUnsub(); peerDocUnsub = null; }
-    peerDocUnsub = window.__savedChat ? null : db.collection('users').doc(pid).onSnapshot(ud => {
-        if (window.currentMode !== 'dm' || currentChatWith !== pid) return;
-        const u = ud.data() || {};
-        const on = isUserOnline(u);
-        const ls = (u.lastSeen && u.lastSeen.toDate) ? u.lastSeen.toDate() : null;
-        headerStatusBase = on ? 'В сети' : osxLastSeenText(ls);
-        const el = document.getElementById('headerStatusText');
-        if (el && el.innerText.indexOf('печатает') < 0) el.innerText = headerStatusBase;
-        var __hb = document.getElementById('chatHeaderDevBadge'); if (__hb) __hb.innerHTML = osxDevBadge(u);
-    });
+    // Присутствие собеседника — из Realtime Database (без квоты, мгновенно).
+    if (!window.__savedChat && window.__osxPresence) {
+        try {
+            peerDocUnsub = window.__osxPresence.watch(pid, function (p, online) {
+                if (window.currentMode !== 'dm' || currentChatWith !== pid) return;
+                var ls = (p && p.lastSeen) ? new Date(p.lastSeen) : null;
+                headerStatusBase = online ? 'В сети' : osxLastSeenText(ls);
+                var el = document.getElementById('headerStatusText');
+                if (el && el.innerText.indexOf('печатает') < 0 && el.innerText.indexOf('записывает') < 0) el.innerText = headerStatusBase;
+                var hb = document.getElementById('chatHeaderDevBadge');
+                if (hb) hb.innerHTML = online ? osxDevBadge({ online: true, device: (p && p.device) || null }) : '';
+            });
+        } catch (e) { peerDocUnsub = null; }
+    }
+    if (peerDocUnsub === null) {
+        // Запасной путь: документ пользователя (если RTDB недоступна)
+        peerDocUnsub = window.__savedChat ? null : db.collection('users').doc(pid).onSnapshot(ud => {
+            if (window.currentMode !== 'dm' || currentChatWith !== pid) return;
+            const u = ud.data() || {};
+            const on = isUserOnline(u);
+            const ls = (u.lastSeen && u.lastSeen.toDate) ? u.lastSeen.toDate() : null;
+            headerStatusBase = on ? 'В сети' : osxLastSeenText(ls);
+            const el = document.getElementById('headerStatusText');
+            if (el && el.innerText.indexOf('печатает') < 0) el.innerText = headerStatusBase;
+            var __hb = document.getElementById('chatHeaderDevBadge'); if (__hb) __hb.innerHTML = osxDevBadge(u);
+        });
+    }
     
     document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
     const act = document.querySelector(`.chat-item[data-chat-id="${pid}"]`);

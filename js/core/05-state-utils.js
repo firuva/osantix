@@ -372,6 +372,14 @@ function formatMessageText(raw) {
 window.formatMessageText = formatMessageText;
 function isUserOnline(u) {
     if (!u) return false;
+    // Живой статус из Realtime Database важнее: он гасится мгновенно и без квоты.
+    try {
+        var uid = u.uid || u.pid;
+        if (uid && window.__osxPresence) {
+            var p = window.__osxPresence.get(uid);
+            if (p) return window.__osxPresence.isOnline(p);
+        }
+    } catch (e) { /* fallback ниже */ }
     if (u.online === false) return false;
     var ls = (u.lastSeen && u.lastSeen.toDate) ? u.lastSeen.toDate().getTime() : (u.lastSeen ? new Date(u.lastSeen).getTime() : 0);
     if (!ls) return !!u.online;

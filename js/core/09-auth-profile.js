@@ -50,15 +50,18 @@ auth.onAuthStateChanged(async user => {
 
         listenFriendRequests();
         
-        if (presenceInterval) clearInterval(presenceInterval);
-        presenceInterval = setInterval(() => {
-            if (currentUser) db.collection('users').doc(currentUser.uid).update(osxPresenceFields()).catch(() => {});
-        }, 35000);
-        if (!window.__presenceVisBound) {
-            window.__presenceVisBound = true;
-            var __invis = function(){ try { return localStorage.getItem('osantix_invisible_' + (currentUser && currentUser.uid)) === '1'; } catch(e){ return false; } };
-            document.addEventListener('visibilitychange', function(){ if (!document.hidden && currentUser && !__invis()) db.collection('users').doc(currentUser.uid).update(osxPresenceFields()).catch(() => {}); });
-            window.addEventListener('focus', function(){ if (currentUser && !__invis()) db.collection('users').doc(currentUser.uid).update(osxPresenceFields()).catch(() => {}); });
+        // Присутствие переехало в Realtime Database: там нет квоты на записи,
+        // а onDisconnect гасит статус мгновенно. Firestore для этого больше
+        // не дёргаем — это была главная причина исчерпания лимита.
+        if (window.__osxPresence) {
+            if (presenceInterval) { clearInterval(presenceInterval); presenceInterval = null; }
+            window.__osxPresence.start(user.uid);
+        } else {
+            // Запасной путь: если RTDB не загрузилась, работает прежний механизм.
+            if (presenceInterval) clearInterval(presenceInterval);
+            presenceInterval = setInterval(() => {
+                if (currentUser) db.collection('users').doc(currentUser.uid).update(osxPresenceFields()).catch(() => {});
+            }, 120000);
         }
         
         if (window.AppLock) window.AppLock.resetIdle();
@@ -66,13 +69,14 @@ auth.onAuthStateChanged(async user => {
         if (!beforeUnloadBound) {
             beforeUnloadBound = true;
             window.addEventListener('beforeunload', () => {
-                if (currentUser) db.collection('users').doc(currentUser.uid).update({ online: false, lastSeen: new Date() });
+                // Статус гасит onDisconnect в RTDB; Firestore больше не трогаем.
             });
         }
         
     } else {
 
         hideLoadingScreen();
+        if (window.__osxPresence) window.__osxPresence.stop();
         authScreen.classList.add('active');
         messengerUI.classList.remove('active');
         authLoading.classList.remove('active');

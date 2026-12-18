@@ -37,6 +37,7 @@ function loadChats() {
                 showDevice: uData.showDevice !== false,
                 // Сырые данные присутствия: статус пересчитывается при каждой перерисовке,
                 // иначе «В сети» застывает, пока не придёт новое сообщение.
+                uid: row.pid,
                 presence: { online: uData.online, lastSeen: uData.lastSeen || null },
                 online: isUserOnline(uData),
                 lastSeen: uData.lastSeen?.toDate?.() || null
@@ -280,14 +281,35 @@ window.__openChatRowMenu = function (pid, anchor) {
 };
 
 /* ===== Живое присутствие собеседников в списке чатов =====
-   Слушаем документы users/{peer} и обновляем кэш + строку сразу,
-   как только собеседник зашёл/вышел (иначе «В сети» застывало). */
+   Статус берём из Realtime Database (без квоты, гаснет мгновенно).
+   Firestore-документ больше не слушаем: это экономит чтения. */
 window.__peerPresenceUnsubs = window.__peerPresenceUnsubs || {};
 function watchPeerPresence(pids) {
     if (!currentUser) return;
     var unsubs = window.__peerPresenceUnsubs;
     pids.forEach(function (pid) {
         if (!pid || unsubs[pid]) return;
+        // RTDB: живая подписка на присутствие собеседника
+        if (window.__osxPresence) {
+            try {
+                unsubs[pid] = window.__osxPresence.watch(pid, function (p /*, online */) {
+                    var cached = window.__chatsCache || [];
+                    var changed = false;
+                    for (var i = 0; i < cached.length; i++) {
+                        if (cached[i].pid === pid) {
+                            cached[i].presence = { online: (p && p.online), lastSeen: (p && p.lastSeen) || null };
+                            cached[i].device = (p && p.device) || null;
+                            cached[i].lastSeen = (p && p.lastSeen) ? new Date(p.lastSeen) : null;
+                            cached[i].online = !!(p && window.__osxPresence.isOnline(p));
+                            changed = true;
+                        }
+                    }
+                    if (changed) { try { renderChatList(); } catch (e) {} }
+                });
+                if (unsubs[pid]) return;
+            } catch (e) { /* падаем в Firestore-ветку ниже */ }
+        }
+        // Запасной путь, если RTDB недоступна
         try {
             unsubs[pid] = db.collection('users').doc(pid).onSnapshot(function (doc) {
                 if (!doc.exists) return;

@@ -12,6 +12,16 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+// Realtime Database: присутствие, «печатает», прочтение, реакции, сигналинг звонков.
+// Firestore остаётся для сообщений, профилей и всего, где нужны запросы.
+const rtdb = (function () {
+    try {
+        return (typeof firebase.database === 'function')
+            ? firebase.database('https://messenger-osantix-default-rtdb.europe-west1.firebasedatabase.app')
+            : null;
+    } catch (e) { console.warn('RTDB недоступна:', e); return null; }
+})();
+window.osxRtdb = rtdb;
 
 const APP_VERSION = 'telegram-1.0';
 window.__OSX_BUILD = 'build-4-presence-fix';
