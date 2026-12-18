@@ -340,6 +340,11 @@ window.openChat = async function(pid, name, avatar) {
         if (!justLoadedMore && __nearBottom) messagesContainer.scrollTop = messagesContainer.scrollHeight;
         justLoadedMore = false;
         if (document.hidden && toMarkRead.length) window.__flashUnread && window.__flashUnread();
+        // Прочтение: основная отметка — в RTDB (без квоты). Firestore-поле read
+        // обновляем одним пакетом и только когда квота позволяет — не критично.
+        if (toMarkRead.length && window.__osxRtdbChat) {
+            try { window.__osxRtdbChat.markRead(pid); } catch (e) {}
+        }
         toMarkRead.forEach(ref => ref.update({ read: true }).catch(() => {}));
         });
     };
