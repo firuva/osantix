@@ -47,8 +47,11 @@ auth.onAuthStateChanged(async user => {
         // исчерпанной квоте выбрасывала исключение и обрывала загрузку профиля —
         // из-за этого в сайдбаре оставались заглушки «OSANTIX / @username».
 
-        try { await initE2EE(user.uid); } catch (e) { console.warn('E2EE init:', e); }
+        // ВАЖНО: профиль показываем ДО инициализации шифрования. initE2EE делает
+        // записи в Firestore (публикация ключей); при исчерпанной квоте они ретраятся
+        // десятками секунд и задерживали появление имени/аватарки в сайдбаре.
         try { await loadProfileUI(user.uid); } catch (e) { console.warn('Профиль:', e); hideLoadingScreen(); }
+        try { await initE2EE(user.uid); } catch (e) { console.warn('E2EE init:', e); }
         loadChats();
         loadFriends();
         loadFriendRequests();
