@@ -43,8 +43,11 @@
     function writeNow() {
         var d = rtdb();
         if (!d || !myUid) return;
+        var p = payload();
+        // Кэш обновляем сразу: свой статус тоже должен читаться через get().
+        cache[myUid] = p;
         try {
-            d.ref(path(myUid)).set(payload()).catch(function () {});
+            d.ref(path(myUid)).set(p).catch(function () {});
         } catch (e) { /* no-op */ }
     }
 
@@ -61,8 +64,12 @@
             // Как только пропадёт связь или закроется вкладка — статус гаснет сам.
             var ref = d.ref(path(uid));
             ref.onDisconnect().set({ online: false, lastSeen: Date.now(), device: null });
-            ref.set(payload()).catch(function () {});
+            cache[uid] = payload();
+            ref.set(cache[uid]).catch(function () {});
         } catch (e) { /* no-op */ }
+
+        // Слушаем и собственный узел: так кэш всегда актуален, а get(uid) работает.
+        try { watch(uid); } catch (e) { /* no-op */ }
 
         heartbeat = setInterval(function () {
             if (isHidden() || invisible()) {
